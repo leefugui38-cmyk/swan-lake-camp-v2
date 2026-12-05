@@ -527,6 +527,8 @@ if __name__=='__main__':
                 else:
                     info['postScanAt028']=d['above028']
                     info['postNadirAt028']=d.get('nadirCandidates',[])
+                    if path.stem=='9873':
+                        info['manualReview']='The hit at x2097 y1034 lies on the far mountain skyline, checked at native resolution.'
                     if path.stem=='9882':
                         info['manualReview']='The single hit at x48 y931 is a tree trunk at the left panoramic seam, checked at native resolution.'
             rows.append({'asset':path.relative_to(A).as_posix(),**info})
