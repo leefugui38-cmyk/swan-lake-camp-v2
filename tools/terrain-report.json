@@ -1,0 +1,70 @@
+{
+  "bunkers": {
+    "south": {
+      "outline_photos": [
+        9789,
+        9799
+      ],
+      "depth_photos": [
+        9789,
+        9799
+      ],
+      "centre_m": [
+        33.13,
+        30.41
+      ],
+      "area_m2": 11.94,
+      "estimated_depth_m": 0.14
+    },
+    "north": {
+      "outline_photos": [
+        9796
+      ],
+      "depth_photos": [
+        9796,
+        9802,
+        9801
+      ],
+      "centre_m": [
+        34.36,
+        41.35
+      ],
+      "area_m2": 29.81,
+      "estimated_depth_m": 0.32
+    }
+  },
+  "navigation": {
+    "connected_dry_cells": 84424,
+    "minimum_exact_water_clearance_m": 1.07,
+    "route_samples": 1695,
+    "maximum_distance_to_dry_route_m": 0.0
+  },
+  "camera_height_prior_m": 1.6,
+  "photo_rim_relative_height_quantiles_m": {
+    "9789": [
+      -0.121,
+      -0.09,
+      -0.049
+    ],
+    "9799": [
+      -0.158,
+      -0.109,
+      -0.053
+    ],
+    "9796": [
+      -0.496,
+      -0.358,
+      -0.204
+    ],
+    "9802": [
+      -0.07,
+      0.073,
+      0.178
+    ],
+    "9801": [
+      -0.058,
+      -0.021,
+      0.014
+    ]
+  }
+}
