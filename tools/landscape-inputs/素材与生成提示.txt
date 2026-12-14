@@ -1,0 +1,25 @@
+天鹅湖 V2 远景修饰素材
+
+来源
+环湖底图使用项目中的定向拍摄点 9788、9816、9853。西侧服务建筑立面来自实拍 IMG_9793 的窗栏区域，经透视校正用于建筑表面。保留了原始全景，修饰版单独输出。
+低岸天空和三峰交接处以此前全景的局部裁切作为参考，由内置 ImageGen 修饰。补绘的树木、云层、山脚及局部峰面是视觉近似。近岸补植数量、林间空隙和植株形态也有美术调整。
+
+游戏读取的文件（相对项目目录）
+dist/assets/lake-horizon-restored.webp
+dist/assets/shore-camphor.webp
+dist/assets/shore-broadleaf.webp
+dist/assets/shore-thicket.webp
+dist/assets/west-pavilion-survey.webp
+
+局部合成图保存在 tools/landscape-inputs/low-shore.webp、karst-shore.webp，由 tools/finish_landscape.py 按方位合成。
+
+ImageGen 生成提示
+
+树冠及灌草透明图集
+Production foliage texture atlas for a photoreal third-person game set at Swan Lake, Guilin. Make a wide horizontal strip, THREE entirely separate photographic cutouts on actual transparent background, with generous empty gutters, each centred in its own equal-width third. Left an asymmetric spreading subtropical camphor tree crown with a forked short lower branch. Middle a more upright, irregular broadleaf park tree crown, slightly windswept, a little ochre in leaves. Right a low, wide mixed Chinese lakeside thicket of olive-green shrubs and fine dry reed tufts. Full silhouettes contained inside each cell; under each tree only a tiny length of branch, no long trunk. Natural sparse negative spaces at fine twigs, layered shaded interior leaves, muted olive/sage green, soft neutral overcast daylight and grounded photographic contrast. Orthographic straight side elevation from pedestrian eye level, realistic digital photograph texture, no ground plane, no soil mound, no cast shadow on background, no landscape, no backdrop, no graphics, no words.
+
+低岸天空修饰
+Restore this EXACT source photograph for an aligned panoramic game texture. Keep its wide composition and original horizon pixel positions: same Guilin golf park, sloping grass, sparse Chinese shore trees, lake in lower right. Remove ALL photographic floodlights, floating lamp heads, every vertical pole, ghosted trees and doubled pavilion edges. Restore a single coherent, softly overcast blue-grey sky with horizontally layered natural cloud detail, eliminate the wide blurry white band in the top third and blown yellow patch. Make distant treeline and hazy low countryside sit naturally just behind existing trees. Match original soft daylight colors for later game color grading. Photographic conservation, authentic small-scale vegetation, no invented high mountains, no added buildings, no figures, no paths or new landmarks, no text. Edge-to-edge aligned crop.
+
+峰林与山脚接缝修饰
+Photographic restoration of this precise panoramic strip of Swan Lake in Guilin, China. Make a clean natural wide panorama from the broken overlapping exposures. Keep the authentic distinctive limestone tower shapes in their same horizontal positions, especially the central-left sunlit blunt pinnacle and the darker pointed three-peak group on the right. Retain their heights and the real forested slopes. Fix the ghost mountain and double shore in the middle; restore one physically coherent continuous distant foothill/treeline just below the peaks, with a subtly irregular canopy in olive and cool grey-green, a gently sloping bank and lake below. Remove the visible vertical splice, stretched pixels along bottom, blurred double trees at right, poles, lampposts and any people. Keep the sky softly clouded as in the source and the broad original perspective, matching the left and right edge content. Natural soft directional daylight revealing fine limestone texture, atmospheric depth. True photographic scale, no oversaturation, painting, structures or fantasy elements. Format ultra wide matching reference, no margins, no text.
