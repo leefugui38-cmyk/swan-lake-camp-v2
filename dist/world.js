@@ -1,3 +1,9 @@
+import {buildLookout} from './lookout.js';
+import {reliefAt} from './meadows.js';
+import {addShoreVegetation} from './shore-vegetation.js';
+import {fieldTable} from './camp-table.js';
+import {addCampGroundcover} from './camp-groundcover.js';
+import {addContactShade} from './contact-shade.js';
 import * as T from './assets/three.js';
 
 import {finishRoad} from './road-v2.js';
@@ -9,7 +15,7 @@ import {createEnvironment} from './environment-v2.js';
 
 const RAD=Math.PI/180, up=new T.Vector3(0,1,0), A='./assets/';
 export const sites=[
- {id:'west',name:'西岸沙坑',en:'WEST BUNKERS',x:26.7,n:27.0,bearing:72,tag:'草甸营位',info:'沿白砂草坪，面向天鹅湖与喀斯特峰林。'},
+ {id:'west',name:'西岸沙坑',en:'WEST BUNKERS',x:26.7,n:27.0,bearing:103,tag:'草甸营位',info:'沿白砂草坪，面向天鹅湖与喀斯特峰林。'},
  {id:'north',name:'北岸草地',en:'NORTH MEADOW',x:110,n:108,bearing:126,tag:'林缘营位',info:'从林荫步道出发，穿过岸边的开阔草地。'},
  {id:'east',name:'东南石岸',en:'STONE SHORE',x:281.5,n:-120.6,bearing:312,tag:'湖岸营位',info:'在天然岸石旁扎营，越过湖面回望双峰。'}
 ];
@@ -29,18 +35,23 @@ export async function initWorld(canvas,onFrame){
  const loader=new T.TextureLoader();async function tex(n){let t=await loader.loadAsync(A+n);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
  const [park,buffer,hbuf,grass]=await Promise.all([fetch(A+'park.json').then(r=>r.json()),fetch(A+'park.bin').then(r=>r.arrayBuffer()),fetch(A+'height.bin').then(r=>r.arrayBuffer()),tex('grass.webp')]);
  const field=await loadTerrainV2(park,hbuf),height=field.height;
- const [environment,splats,staticSplats]=await Promise.all([createEnvironment(scene,field,park),addShoreSplats(T,scene,height),addStaticSplats(T,scene,field)]);
- const hemi=new T.HemisphereLight(0xfff9ec,0xa4a77a,1.78);scene.add(hemi);const sun=new T.DirectionalLight(0xffead0,2.08);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=sun.shadow.camera.bottom=-19;sun.shadow.camera.right=sun.shadow.camera.top=19;sun.shadow.camera.far=115;sun.shadow.normalBias=.022;
- const ground=field.createGround(grass);environment.blendTerrain(ground.material,12,35,true);scene.add(ground);
- const [stone,asphalt]=await Promise.all([tex('bank-limestone.webp'),tex('asphalt-grain.webp')]);
+ for(const c of park.crowns)c[2]+=reliefAt(c[0],c[1]);
+ const lookout=buildLookout(scene,field);
+ const [environment,splats,staticSplats]=await Promise.all([createEnvironment(scene,field,park),addShoreSplats(T,scene,height,park.crowns),addStaticSplats(T,scene,field)]);
+ const hemi=new T.HemisphereLight(0xc7d9f4,0x787b69,.88);scene.add(hemi);const sun=new T.DirectionalLight(0xeed0ad,1.12);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=sun.shadow.camera.bottom=-19;sun.shadow.camera.right=sun.shadow.camera.top=19;sun.shadow.camera.far=115;sun.shadow.bias=-.00025;sun.shadow.normalBias=.012;
+ scene.fog=new T.FogExp2(0x848f99,.0021);
+ const ground=field.createGround(grass);scene.add(ground);ground.layers.enable(2);
+ const [stone,asphalt,facade]=await Promise.all([tex('bank-limestone.webp'),tex('asphalt-grain.webp'),tex('west-pavilion-survey.webp')]);
+ facade.wrapS=T.MirroredRepeatWrapping;
  let roadHeight=(x,n,floor)=>floor;
  stone.wrapS=stone.wrapT=T.RepeatWrapping;
  const rockShape=new Float32Array(await (await fetch(A+'limestone-shape.bin')).arrayBuffer());
  const palette={sand:0xe5d8b8,rock:0x9d9984,reed:0x98924e,road:0x666863,iron:0x555c55,roof:0xd8d8cd,wall:0xf1ece0,glass:0x66847b,wood:0x9c7554,cloth:0xece5cf,fence:0x687d50,bark:0x685545};
  for(const g of park.groups){
-  if(['sand','reed','bark'].includes(g.tag))continue;
+  if(['sand','reed'].includes(g.tag))continue;
   let geom=new T.BufferGeometry();geom.setAttribute('position',new T.BufferAttribute(new Float32Array(buffer,g.offset,g.vertices*3),3));
   geom.setIndex(new T.BufferAttribute(new Uint32Array(buffer,g.offset+g.vertices*12,g.indices),1));geom.computeVertexNormals();
+  if(g.tag==='bark'){const pos=geom.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)+reliefAt(pos.getX(i),-pos.getZ(i)));}
   let m=mat(palette[g.tag]);m.side=T.DoubleSide;if(g.tag==='glass'){m.roughness=.18;m.metalness=.25;}
   if(g.tag==='rock'){
    geom.setAttribute('position',new T.BufferAttribute(rockShape,3));geom.computeVertexNormals();
@@ -54,8 +65,7 @@ export async function initWorld(canvas,onFrame){
      vec3 grain=texture2D(rockFace,vStone.zy*vec2(.78,1.15)).rgb*w.x
       +texture2D(rockFace,vStone.xz*vec2(.64,.88)).rgb*w.y
       +texture2D(rockFace,vStone.xy*vec2(.71,1.15)).rgb*w.z;
-     diffuseColor.rgb*=grain*mix(.72,1.12,smoothstep(.05,.46,vStone.y));
-     if(length(vStone-cameraPosition)>32.)discard;`);
+     diffuseColor.rgb*=grain*mix(.72,1.12,smoothstep(.05,.46,vStone.y));`);
    };
    m.customProgramCacheKey=()=> 'smooth-shore-limestone';
   }else if(g.tag==='iron'){
@@ -67,28 +77,59 @@ export async function initWorld(canvas,onFrame){
    }
    geom.setIndex(filtered);
   }
-  if(g.tag==='road'){roadHeight=finishRoad(geom,m,asphalt);environment.blendTerrain(m,20,58);}
-  else if(g.tag!=='rock')environment.blendTerrain(m,8,27);
-  let o=new T.Mesh(geom,m);o.castShadow=!['road','sand','reed'].includes(g.tag);o.receiveShadow=true;scene.add(o);
+  if(g.tag==='road')roadHeight=finishRoad(geom,m,asphalt);
+  if(g.tag==='wall'){
+   const position=geom.attributes.position,index=geom.index.array,uv=new Float32Array(position.count*2);
+   const ab=vec(),ac=vec(),a=vec(),b=vec(),c=vec();
+   let start=0,last=-1;
+   for(let i=0;i<index.length;i+=3){
+    a.fromBufferAttribute(position,index[i]);b.fromBufferAttribute(position,index[i+1]);c.fromBufferAttribute(position,index[i+2]);
+    ab.subVectors(b,a);ac.subVectors(c,a);
+    const facadeFace=ab.cross(ac).x>45 && a.x<25 && a.z< -16 && a.z> -68;
+    const slot=facadeFace?1:0;
+    if(last>=0&&last!==slot){geom.addGroup(start,i-start,last);start=i;}
+    last=slot;
+    if(facadeFace){
+     const angled=Math.abs(a.x-b.x)+Math.abs(a.x-c.x)>.3;
+     for(const id of [index[i],index[i+1],index[i+2]]){
+      uv[2*id]=(-position.getZ(id)-(angled?52.59:17.30))/(angled?8.0:9.35);
+      uv[2*id+1]=(position.getY(id)-(angled?1.32:2.16))/3.38;
+     }
+    }
+   }
+   geom.addGroup(start,index.length-start,last);geom.setAttribute('uv',new T.BufferAttribute(uv,2));
+   m=[m,new T.MeshStandardMaterial({map:facade,color:0xe2e6de,roughness:.84,side:T.DoubleSide})];
+  }
+  let o=new T.Mesh(geom,m);o.castShadow=!['road','sand','reed'].includes(g.tag);o.receiveShadow=true;scene.add(o);o.layers.enable(2);
  }
+ await addShoreVegetation(scene,park,field,tex);
+ const grassCover=addCampGroundcover(T,scene,field,sites,park);
  let gameObjects=new T.Group();scene.add(gameObjects);const avatar=traveller();scene.add(avatar.root);
  function place(o,x,n,rot=0){o.position.set(x,height(x,n)+.04,-n);o.rotation.y=rot;return o;}
- const tents=[];
- sites.forEach((s,i)=>{let o=tent(gameObjects,i===0?sw.amber:sw.cream);place(o,s.x+6,s.n-4,-1.80+i*.9);tents.push(o);
+ const tents=[],campLights=[];
+ const reflection=await tex('twilight-light.webp');reflection.mapping=T.EquirectangularReflectionMapping;
+ scene.environment=reflection;scene.environmentIntensity=.65;
+ const lanternLight=new T.PointLight(0xffb978,3.2,6,2),tentLight=new T.PointLight(0xffbc72,4.8,5,2);
+ scene.add(lanternLight,tentLight);
+
+ sites.forEach((s,i)=>{let o=tent(gameObjects,i===0?sw.amber:sw.cream);place(o,s.x+6,s.n-4,-2.10+i*.9);tents.push(o);
   let ch=chair(gameObjects);place(ch,s.x+3.55,s.n-4.8,-1.55);
-  let table=new T.Group();gameObjects.add(table);place(table,s.x+3.15,s.n-3.75,.38);
-  for(let j=0;j<5;j++)box(table,sw.wood,0,.49,(j-2)*.095,.88,.047,.088);
-  for(let sx of [-1,1])for(let sz of [-1,1])rod(table,sw.metal,[sx*.32,.03,sz*.2],[sx*.24,.47,sz*.13],.023);
-  ball(table,sw.metal,-.13,.61,0,.13,.12,.13);rod(table,sw.dark,[-.13,.72,-.08],[-.13,.77,.08],.022);
-  shape(table,new T.CylinderGeometry(.058,.049,.112,12),sw.cream,.17,.56,.04);
-  let l=lamp(gameObjects);place(l,s.x+4.9,s.n-5.9);
+  const table=place(fieldTable(gameObjects),s.x+3.15,s.n-3.75,.38);
+  const l=lamp(gameObjects);
+  l.position.set(.34,.535,-.09).applyAxisAngle(up,table.rotation.y).add(table.position);
+  campLights.push({lantern:l,tent:o});
+  for(const [prop,width,depth] of [[o,3.45,3.35],[ch,.83,.76],[table,1.12,.7]]){
+   addContactShade(scene,prop,width,depth,height);
+  }
  });
  let yaw=0,pitch=.11,zoom=5.8,moveTime=0,face=0,current=0,joy={x:0,y:0},keys=new Set(),drag=null,paused=false,marker=vec(),w=1,h=1;
  const placed=sites.map(()=>[null,null,null]);
  function restore(i,ids){ids.forEach(k=>deploy(i,k));}
  function deploy(i,k){if(placed[i][k])return;let s=sites[i],offset=[[-.6,-5.6],[1.35,-4.2],[1.85,-4.5]][k],o=[tent,chair,lamp][k](gameObjects,k===0?sw.green:undefined);placed[i][k]=place(o,s.x+offset[0],s.n+offset[1],-.54);}
- function jump(i){current=i;let s=sites[i];place(avatar.root,s.x,s.n);yaw=s.bearing*RAD;face=-yaw;avatar.root.rotation.y=face;pitch=.115;zoom=5.7;}
+ let followHeight;
+ function jump(i){followHeight=undefined;current=i;let s=sites[i];place(avatar.root,s.x,s.n);yaw=s.bearing*RAD;face=-yaw;avatar.root.rotation.y=face;pitch=.115;zoom=5.7;}
  function can(x,n){
+  if(lookout.blocks(x,n))return false;
   if(!field.walkable(x,n)||field.shoreDistance(x,n)<.55||inside(x,n,park.lake))return false;
   if((x>10&&x<20&&n>15&&n<55)||(x>62&&x<80&&n>85&&n<94))return false;
   for(let i=0;i<sites.length;i++){let s=sites[i];if(Math.hypot(x-s.x-6,n-s.n+4)<1.45)return false;if(placed[i][0]&&Math.hypot(x-s.x+.6,n-s.n+5.6)<1.25)return false;}
@@ -151,17 +192,26 @@ export async function initWorld(canvas,onFrame){
    if(can(p.x+vx*sp,-p.z))p.x+=vx*sp;if(can(p.x,-p.z-vz*sp))p.z+=vz*sp;
    let wanted=-Math.atan2(vx,-vz);face+=Math.atan2(Math.sin(wanted-face),Math.cos(wanted-face))*Math.min(1,dt*13);avatar.root.rotation.y=face;moveTime+=sp*3.8;
   }
-  p.y=roadHeight(p.x,-p.z,height(p.x,-p.z))+.035;avatar.animate(moveTime,amt);
+  p.y=lookout.floor(p.x,-p.z,roadHeight(p.x,-p.z,height(p.x,-p.z)))+.035;avatar.animate(moveTime,amt);
   let best=Infinity;sites.forEach((s,i)=>{let d=Math.hypot(p.x-s.x,-p.z-s.n);if(d<best){current=i;best=d;}});
+  const lit=campLights[current],portable=placed[current][2]??lit.lantern;
+  lanternLight.position.copy(portable.position);lanternLight.position.y+=.27;
+  tentLight.position.set(.31,1.19,-.075).applyMatrix4(lit.tent.matrixWorld);
   const reach=zoom*Math.cos(pitch);
   const behindX=p.x-Math.sin(yaw)*reach,behindZ=p.z+Math.cos(yaw)*reach;
-  const eyeHeight=p.y+1.37;
+  // Filter the chase pivot only. Character feet and collision remain on the sampled terrain.
+  followHeight=followHeight===undefined?p.y:T.MathUtils.lerp(followHeight,p.y,1-Math.exp(-dt*9));
+  const eyeHeight=followHeight+1.37;
   const desiredY=eyeHeight+zoom*Math.sin(pitch);
-  campos.set(behindX,Math.max(height(behindX,-behindZ)+.32,desiredY),behindZ);
-  // Keep the requested pitch even when the terrain lifts the camera above its ideal orbit.
-  target.set(p.x,eyeHeight+Math.min(1.45,campos.y-desiredY),p.z);
+
+  const shoulder=.24+.53*(1-T.MathUtils.smoothstep(zoom,2.7,5.7));
+  const sideX=Math.cos(yaw)*shoulder,sideZ=Math.sin(yaw)*shoulder;
+  const cx=behindX+sideX,cz=behindZ+sideZ;
+  campos.set(cx,Math.max(height(cx,-cz)+.32,desiredY),cz);
+  target.set(p.x+sideX,eyeHeight+Math.min(1.45,campos.y-desiredY),p.z+sideZ);
+  lookout.clipCamera(target,campos);
   camera.position.copy(campos);camera.lookAt(target);camera.updateMatrixWorld();
-  sun.position.set(p.x-20,p.y+34,p.z-18);sun.target.position.copy(p);environment.update(camera,p,t0,dt);splats.update(camera);staticSplats.update(camera);
+  sun.position.set(p.x-28,p.y+18,p.z-20);sun.target.position.copy(p);environment.update(t0,renderer,camera);splats.update(camera);staticSplats.update(camera);grassCover.update(p,t0);
   let s=sites[current];marker.set(s.x+6,height(s.x+6,s.n-4)+2.46,-s.n+4);
   let local=camera.worldToLocal(marker.clone());marker.project(camera);
   onFrame({i:current,d:best,x:p.x,n:-p.z,yaw:(yaw/RAD%360+360)%360,mark:{x:(marker.x*.5+.5)*w,y:(.5-marker.y*.5)*h,visible:local.z<0&&best<32&&Math.abs(marker.x)<.91&&Math.abs(marker.y)<.82}});
@@ -169,7 +219,7 @@ export async function initWorld(canvas,onFrame){
   renderer.render(scene,camera);requestAnimationFrame(update);
  }
  const qa=new URLSearchParams(location.search).has('survey-test') ? (window.surveyTest={
-  frame(){},heading(rad){yaw=rad;},state(){let p=avatar.root.position;return {x:p.x,n:-p.z,yaw,pitch,freeLook,cameraElevation:Math.asin(camera.getWorldDirection(vec()).y),groundClearance:camera.position.y-height(camera.position.x,-camera.position.z)};}
+  frame(){},heading(rad){yaw=rad;},state(){let p=avatar.root.position;return {x:p.x,n:-p.z,height:p.y,inLookout:lookout.inside(p.x,-p.z),yaw,pitch,freeLook,cameraElevation:Math.asin(camera.getWorldDirection(vec()).y),groundClearance:camera.position.y-height(camera.position.x,-camera.position.z)};}
  }) : null;
  requestAnimationFrame(update);
  return {jump,restore,deploy,setJoy(x,y){joy={x,y}},pause(b){paused=b;stop();if(b)releaseView();},recenter(){yaw=sites[current].bearing*RAD;pitch=.115;zoom=5.7;},lake:park.lake,remove(i,k){if(placed[i][k]){gameObjects.remove(placed[i][k]);placed[i][k]=null;}}};

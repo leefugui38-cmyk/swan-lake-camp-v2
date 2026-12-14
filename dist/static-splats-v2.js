@@ -19,6 +19,8 @@ const vertex = `
     float range=length(eye);
     float farLimit=category>2.5 ? 65. : 47.;
     coverage=opacity*smoothstep(.008,.075,cosine)*(1.-smoothstep(farLimit*.73,farLimit,range));
+    // The two western elevations now carry the rectified survey photograph.
+    if(category>2.5 && centre.x<25. && centre.z< -16. && centre.z> -67.)coverage*=.045;
     surfaceCategory=category;
     lawnUV=world.xz*vec2(.74,-.74);
     sourceColour=photoColour;
@@ -46,7 +48,7 @@ const fragment = `
       float luma=dot(turf,vec3(.213,.715,.072));
       colour*=clamp(.72+luma*.79,.73,1.20);
     }
-    gl_FragColor=vec4(colour,alpha);
+    gl_FragColor=vec4(mix(vec3(dot(colour,vec3(.21,.72,.07))),colour,.54)*vec3(.62,.69,.78),alpha);
   }`;
 
 const url = filename => new URL('./assets/'+filename,import.meta.url);
@@ -116,19 +118,17 @@ export async function addStaticSplats(THREE,scene,field) {
     mesh.name='实拍地表 '+start;
     mesh.renderOrder=1;
     root.add(mesh);
-    tiles.push({mesh,count});
+    tiles.push(mesh);
   }
   scene.add(root);
   const matrix=new THREE.Matrix4(),frustum=new THREE.Frustum();
   function update(camera) {
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-    for (const {mesh,count} of tiles) {
+    for (const mesh of tiles) {
       const sphere=mesh.geometry.boundingSphere;
       const range=Math.max(0,sphere.center.distanceTo(camera.position)-sphere.radius);
       mesh.visible=range<65 && frustum.intersectsSphere(sphere);
-      if (!mesh.visible) continue;
-      const density=1-.69*THREE.MathUtils.smoothstep(range,24,60);
-      mesh.geometry.instanceCount=Math.ceil(count*density);
+      // Individual surfels have already faded to zero at the tile cull radius.
     }
   }
   return {update,stats:meta.stats,object:root};

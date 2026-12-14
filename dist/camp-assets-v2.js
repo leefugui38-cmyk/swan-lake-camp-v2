@@ -197,98 +197,246 @@ export function traveller(){
 const propCache=new Map();
 function instance(parent,key,build){
   if(!propCache.has(key)){
-    const model=new T.Group();build(model);batch(model);propCache.set(key,model);
+    const model=new T.Group();build(model);batch(model);
+    for(const mesh of model.children)if(mesh.material.transparent)mesh.castShadow=false;
+    propCache.set(key,model);
   }
   const o=propCache.get(key).clone(true);parent.add(o);return o;
 }
 function trim(m,c=.82) {
   const a=m.clone();a.color.multiplyScalar(c);return a;
 }
+function sampledPath(g,material,count,sample,radius){
+  const pts=Array.from({length:count+1},(_,i)=>sample(i/count));
+  return cord(g,material,pts,radius);
+}
+function materialTile(width,height,sample){
+  const bytes=new Uint8Array(width*height*4);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const i=(y*width+x)*4,c=sample(x,y);
+    bytes.set(c,i);bytes[i+3]=c[3]??255;
+  }
+  const texture=new T.DataTexture(bytes,width,height);
+  texture.wrapS=texture.wrapT=T.RepeatWrapping;
+  texture.minFilter=T.LinearMipmapLinearFilter;texture.magFilter=T.LinearFilter;
+  texture.generateMipmaps=true;texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true;
+  return texture;
+}
+const mosquitoNet=new T.MeshStandardMaterial({
+  color:0x4b4a3f,side:T.DoubleSide,transparent:true,opacity:.68,depthWrite:false,roughness:.96,
+  map:materialTile(32,32,(x,y)=>{
+    const fil=Math.abs(Math.sin((x+y)*Math.PI/8))<.44||Math.abs(Math.sin((x-y)*Math.PI/8))<.44;
+    return [230,230,225,fil?236:36];
+  })
+});
+const zipper=basic(0x534939,.54,.30);
+const guyline=textile(0xb3a378,false);
+const lampCore=new T.MeshStandardMaterial({color:0xffd18d,emissive:0xffab4d,emissiveIntensity:2.0,roughness:.65});
+const ply=M.wood.clone();
+ply.color.setHex(0xa37e56);
+ply.map=materialTile(128,256,(x,y)=>{
+  const phase=x/128*TAU,z=y/256*TAU;
+  const knots=Math.cos(phase*3+.45*Math.sin(z))+.36*Math.cos(phase*9+.75*Math.cos(z));
+  const rings=.55*Math.sin(phase*16+knots*3)+.35*Math.sin(phase*39+knots*8)+.22*Math.cos(phase*54+Math.sin(z)*2);
+  const v=220+24*rings+6*Math.sin(phase+Math.sin(z));return [v,v-2,v-6];
+});
+const innerWarm=textile(0xada17e);innerWarm.emissive.setHex(0xe29345);innerWarm.emissiveIntensity=.65;
+// A low inner light scatters through the sleeping compartment's ochre nylon.
+innerWarm.emissiveMap=materialTile(128,128,(x,y)=>{
+  const dx=(x/127-.63)*1.52,dy=(y/127-.48)*1.1;
+  const v=Math.round(237*Math.exp(-8*(dx*dx+dy*dy))+10);
+  return [v,v,v];
+});
+const mixPoint=(a,b,t)=>a.map((n,i)=>T.MathUtils.lerp(n,b[i],t));
+const fabricLoader=new T.TextureLoader();
+const flyWeave=fabricLoader.load(new URL('./assets/tent-fly-weave.webp',import.meta.url).href);
+const flyNormal=fabricLoader.load(new URL('./assets/tent-fly-normal.webp',import.meta.url).href);
+flyWeave.colorSpace=T.SRGBColorSpace;
+for(const map of [flyWeave,flyNormal]){
+  map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(.61,.60);map.anisotropy=4;
+}
 export function tent(parent,colour=M.amber){
   const tint=colour?.color?.getHex()??M.amber.color.getHex();
   return instance(parent,'tent-'+tint,g=>{
-    const fly=textile(tint);fly.color.lerp(new T.Color(0xaa9978),.23);
-    const panelM=trim(fly,.90), edge=trim(fly,.67);
-    const w=1.48,h=1.74,depth=1.40;
-    // A catenary ridge and convex shoulders profile the tensioned flysheet.
-    function outline(side,u,v){
-      const az=u*Math.PI/2,pressure=Math.sin(Math.PI*v);
-      const xx=w*Math.sin(az)*(.99+.015*pressure);
-      const droop=.10*pressure*Math.pow(1-u,1.2);
-      const fold=.018*Math.sin(v*9*Math.PI+u*3)*Math.sin(az*2)**2*pressure;
-      return [side*(xx+.038*Math.sin(az*2)*pressure+fold),.105+h*Math.cos(az)**1.42-droop+fold,depth*(2*v-1)];
+    const fly=textile(tint);fly.map=flyWeave;fly.normalMap=flyNormal;fly.normalScale.set(.36,.36);fly.roughness=.76;
+    fly.color.lerp(new T.Color(0x947a50),.34);
+    const shade=trim(fly,.83),skirt=textile(0x5d5949),binding=textile(0x514b3c);
+    const poles=basic(0x997959,.40,.58);
+    const litFly=fly.clone();
+    litFly.emissive.setHex(0xfbaf56);litFly.emissiveIntensity=.31;
+    litFly.emissiveMap=materialTile(128,128,(x,y)=>{
+      const d=((x/127-.36)*1.5)**2+((y/127-.75)*.86)**2;
+      const v=3+210*Math.exp(-7*d);return [v,v,v];
+    });
+    litFly.emissiveMap.repeat.set(1/5,1/4);
+    litFly.emissiveMap.wrapS=litFly.emissiveMap.wrapT=T.ClampToEdgeWrapping;
+    // Each frame has its own rise, reach, rake and foot width. Unsupported bays bow inward under tension.
+    const frames=[[-2.00,.71,.55,-.32],[-1.18,1.30,1.38,-.09],[.03,1.46,1.74,.04],[1.01,1.37,1.56,.22]];
+    function panel(side,bay,u,v){
+      const [z,w,h,rake]=mixPoint(frames[bay],frames[bay+1],v);
+      const a=u*Math.PI/2,arch=Math.cos(a),s=Math.sin(a),span=Math.sin(Math.PI*v);
+      const tension=Math.sin(Math.PI*u)*span;
+      // Bias-cut panels propagate small diagonal puckers away from pegs and frame sleeves.
+      const pleat=.024*Math.sin(32*u+12*v+2*bay)*Math.exp(-5*Math.abs(u-.8+.32*v))*tension
+        +.008*Math.sin(53*u-16*v+side)*tension;
+      return [side*(w*s-.048*tension+pleat),.118+h*arch**1.29-.099*span*(.27+.73*arch)-.031*tension+pleat,z+arch*rake];
     }
     for(const side of [-1,1]){
-      patch(g,fly,30,24,(u,v)=>outline(side,u,v),[7,7]);
-      patch(g,edge,2,32,(v,t)=>{const p=outline(side,1,v);return [p[0],.028+t*.078,p[2]];},[7,1]);
-      for(const k of [0,.34,.67,1]){
-        const line=[];for(let j=0;j<=22;j++){let p=outline(side,j/22,k);p[0]+=side*.003;p[1]+=.003;line.push(p);}
-        cord(g,k===0||k===1?M.base:panelM,line,k===0||k===1?.010:.0045);
+      for(let bay=0;bay<3;bay++){
+        patch(g,bay===2?litFly:fly,24,24,(u,v)=>panel(side,bay,u*.79,v),[5,4]);
+        patch(g,shade,18,13,(u,v)=>panel(side,bay,.79+u*.21,v),[2,4]);
+        patch(g,skirt,16,4,(u,v)=>{let p=panel(side,bay,1,u);p[1]-=.089*v;p[0]+=side*.012*v;return p;},[5,1]);
+        sampledPath(g,binding,16,t=>panel(side,bay,.79,t),.0038);
+        for(const k of [0,.99]){
+          // Reinforcing triangles disperse the tension at the lower fly attachments.
+          patch(g,skirt,5,6,(u,v)=>{const vv=k===0?.14*u*(1-v):1-.14*u*(1-v);const p=panel(side,bay,.86+.14*u,vv);p[0]+=.004*side;return p;});
+        }
       }
-      const hem=[];for(let j=0;j<=24;j++)hem.push(outline(side,.984,j/24));cord(g,M.tape,hem,.006);
-      for(const end of [-1,1]){
-        const anchor=outline(side,.68,end===1?.90:.1),peg=[side*(w+.61),.065,end*(depth+.54)];
-        cord(g,M.wire,[anchor,[(anchor[0]+peg[0])/2,(anchor[1]+peg[1])/2-.02,(anchor[2]+peg[2])/2],peg],.0055);
-        pole(g,M.aluminum,[peg[0]+side*.029,.018,peg[2]],[peg[0]-side*.026,.14,peg[2]+.016],.011);
+      for(let i=0;i<frames.length;i++){
+        const bay=Math.min(i,2),v=i===3?1:0;
+        const spine=t=>{const p=panel(side,bay,t,v);p[0]+=.012*side;p[1]+=.012;return p;};
+        sampledPath(g,poles,18,spine,.012);
+        for(const [start,end] of [[.015,.365],[.421,.735],[.791,.974]]){
+          sampledPath(g,binding,10,t=>spine(start+(end-start)*t),.024);
+        }
+        const foot=spine(1);
+        cord(g,M.web,[foot,[foot[0]+side*.087,.071,foot[2]],[foot[0]+side*.125,.055,foot[2]]],.008);
       }
-      // Partially rolled-back doors expose the mesh inner and a groundsheet.
-      patch(g,panelM,17,19,(u,v)=>{
-        const out=outline(side,v,1),rollX=side*w*.68*v**.71;
-        return [out[0]*(1-u)+rollX*u,out[1]+u*.025*Math.sin(2*Math.PI*v),depth+.007+.026*Math.sin(Math.PI*u)*Math.sin(Math.PI*v)];
-      },[4,3]);
-      const door=[];for(let i=0;i<=19;i++){let v=i/19,p=outline(side,v,1);door.push([side*w*.68*v**.71,p[1]+.025*Math.sin(2*Math.PI*v),depth+.014]);}
-      cord(g,M.tape,door,.007);
-      const back=patch(g,M.inner,16,18,(u,v)=>{const p=outline(side,u,0);return [p[0]*.95,.08+v*(p[1]-.08)*.96,-depth+.06];},[5,5]);
-      // A bathtub floor follows the interior perimeter.
-      cuboid(g,M.base,[side*(w-.072),.106,.02],[.035,.123,depth*1.91]);
+      // Floating storm hood covers a vent on both flanks, with a shadowed mesh mouth underneath.
+      const vent=(u,v)=>{
+        const a=.29+.29*u,b=.52+(v-.5)*(.15+.48*u);
+        const p=panel(side,1,a,b);p[0]+=side*(.018+.10*u*Math.sin(v*Math.PI));p[1]+=.023;
+        return p;
+      };
+      patch(g,shade,13,14,vent,[2,2]);
+      patch(g,mosquitoNet,3,12,(u,v)=>mixPoint(vent(1,u),panel(side,1,.59,.52+(u-.5)*.63),v),[6,2]);
+      sampledPath(g,binding,10,t=>vent(1,t),.006);
+      // Two guy lines per side with a separate line lock and tilted steel stake at each end.
+      for(const i of [1,2]){
+        const p=panel(side,i,.60,0),end=[side*(2.22+(i-1)*.09),.047,p[2]+(i===1?-.46:.53)];
+        const mid=mixPoint(p,end,.58);mid[1]-=.018;
+        cord(g,guyline,[p,mid,end],.0047);
+        const lock=mixPoint(p,end,.78);pole(g,M.iron,lock,[lock[0]+side*.037,lock[1]-.023,lock[2]],.009,.009,6);
+        pole(g,M.aluminum,[end[0]+side*.023,.002,end[2]],[end[0]-side*.033,.118,end[2]+.023],.009);
+      }
+      // The front fly projects over the footprint. One half is rolled back exposing the asymmetric entry.
+      const opening=side===1?.24:.79;
+      const foot=[side*(side===1?1.17:.42),.058,side===1?1.86:2.20];
+      const peak=panel(side,2,0,1);
+      function porch(u,v){
+        const edge=panel(side,2,u,1);
+        const diag=mixPoint(peak,foot,u);
+        diag[1]-=.088*Math.sin(Math.PI*u);
+        const w=v*(side===1?opening+(1-opening)*(1-u)**2:1);
+        const p=mixPoint(edge,diag,w);
+        const sag=Math.sin(w*Math.PI)*Math.sin(u*Math.PI);
+        p[1]-=.071*sag;p[2]+=.016*sag*Math.sin(v*22+u*27);return p;
+      }
+      patch(g,side===1?shade:fly,22,24,porch,[4,4]);
+      sampledPath(g,binding,20,t=>porch(t,1),side===1?.021:.009);
+      if(side===1){
+        for(const t of [.46,.74]){const p=porch(t,1);pole(g,M.web,[p[0]-.021,p[1],p[2]-.009],[p[0]+.020,p[1],p[2]+.017],.013);}
+      }
+      const stake=porch(1,1),peg=[stake[0]+side*.17,.041,stake[2]+.22];
+      cord(g,guyline,[stake,peg],.004);pole(g,M.aluminum,[peg[0],.005,peg[2]],[peg[0]-.017*side,.099,peg[2]-.023],.008);
+      // Separate mesh inner arch, cut away to leave an opening on the right.
+      const front=(u,v)=>{
+        const p=panel(side,2,u,.88),openingWidth=(side===1?.72:.27)*Math.sin(.5*Math.PI*u);
+        return [p[0]*(1-v)+side*openingWidth*v,.122+(p[1]-.122)*.89,p[2]-.105+.019*Math.sin(u*Math.PI)*v];
+      };
+      patch(g,mosquitoNet,17,16,front,[14,14]);
+      sampledPath(g,zipper,16,t=>front(t,1),.009);
     }
-    cuboid(g,M.base,[0,.042,-.015],[w*1.93,.07,depth*1.95]);
-    const pad=rounded(g,M.matRoll,[-.46,.121,.03],[.35,.066,.98]);pad.rotation.y=.023;
-    const quilt=rounded(g,M.packSide,[-.46,.224,-.20],[.32,.105,.76]);quilt.rotation.y=-.032;
-    for(let i=0;i<6;i++){
-      const z=-.66+i*.19,hw=.28*Math.sqrt(Math.max(0,1-((z+.2)/.76)**2));
-      cord(g,M.pack,[[-.46-hw,.224,z],[-.46,.309,z+.021],[-.46+hw,.224,z]],.0035);
+    for(const side of [-1,1]){
+      patch(g,shade,14,16,(u,v)=>{const from=panel(side,0,u,0);return mixPoint(from,[side*.17,.037,-2.49],v);},[3,2]);
     }
-    const ridge=[];for(let j=0;j<=26;j++){let p=outline(1,0,j/26);ridge.push([0,p[1]+.006,p[2]]);}cord(g,edge,ridge,.014);
-    pole(g,M.aluminum,[0,.045,depth-.10],[0,h+.11,depth-.10],.015,.012);
-    for(const s of [-1,1]){
-      cord(g,M.wire,[[0,h+.10,s*depth],[0,.76,s*(depth+.70)],[0,.056,s*(depth+1.20)]],.0055);
-      pole(g,M.aluminum,[0,.015,s*(depth+1.2)],[.024,.13,s*(depth+1.23)],.010);
+    // A visible inner chamber, sleeping quilt, seams and a warm hanging light give depth to the entrance.
+    patch(g,innerWarm,13,21,(u,v)=>{
+      const f=2*u-1;
+      return [1.21*f,.11+v*(1.32*Math.sqrt(Math.max(0,1-f*f))),-.96-.061*Math.sin(Math.PI*u)*Math.sin(Math.PI*v)];
+    });
+    patch(g,skirt,10,20,(u,v)=>[(u*2-1)*(1.26+.10*Math.sin(Math.PI*v)),.058,-1.52+2.67*v],[5,5]);
+    for(const s of [-1,1])patch(g,M.base,7,12,(u,v)=>[s*(1.26+.10*Math.sin(Math.PI*u)),.057+.13*v,-1.52+2.67*u],[4,1]);
+    const mat=rounded(g,M.matRoll,[-.38,.124,-.19],[.36,.059,1.02]);mat.rotation.y=.06;
+    for(let i=0;i<9;i++){
+      const z=-.72+i*.164,rad=Math.sqrt(Math.max(.35,1-((z+.12)/1.13)**2));
+      rounded(g,i%3===1?M.packSide:M.pack,[-.38,.18,z],[.336*rad,.118*rad,.136]);
     }
+    rounded(g,M.lining,[-.38,.181,-1.00],[.259,.085,.144]);
+    cord(g,M.web,[[.12,1.61,.70],[.13,1.26,.69]],.006);
+    pole(g,M.iron,[.13,1.245,.69],[.13,1.267,.69],.055,.032);
+    rounded(g,lampCore,[.13,1.201,.69],[.045,.056,.045]);
   });
 }
 export function chair(parent){
   return instance(parent,'chair',g=>{
-    const canvas=M.canvas,rail=M.wood,w=.309;
-    for(const s of [-1,1]){
-      pole(g,rail,[s*.324,.038,-.335],[s*.324,.638,.256],.024,.024);
-      pole(g,rail,[s*.321,.034,.335],[s*.321,.994,-.30],.025,.023);
-      pole(g,rail,[s*.336,.650,-.252],[s*.336,.640,.278],.031,.032);
-      pole(g,M.iron,[s*.364,.346,-.010],[s*.377,.346,-.010],.021,.021);
-      for(const z of [-.335,.335])rounded(g,M.rubber,[s*.323,.027,z],[.028,.025,.030]);
-      pole(g,M.iron,[s*.320,.335,-.003],[s*.320,.627,.251],.010);
+    const canvas=M.canvas,w=.302,stitch=textile(0xaca48b,false);
+    const seat=(u,v)=>{
+      const x=2*u-1,belly=1-x*x,fold=Math.sin(28*u+12*v)*.004*belly*Math.sin(v*Math.PI);
+      return [x*(w+.012*v),.483-.057*belly-.038*Math.sin(v*Math.PI)*belly+.014*v+fold,.269-.475*v];
+    };
+    const back=(u,v)=>{
+      const x=2*u-1,belly=1-x*x,fold=.008*Math.sin(25*u-8*v)*Math.sin(v*Math.PI)*belly;
+      return [x*(w+.015*(1-v)),.493+.462*v-.056*belly*(1-v)-.012*belly*v,-.206-.10*v-.050*belly*Math.sin(v*Math.PI)+fold];
+    };
+    for(const side of [-1,1]){
+      pole(g,ply,[side*.324,.035,-.338],[side*.324,.633,.261],.021,.020,12);
+      pole(g,ply,[side*.323,.033,.337],[side*.323,.971,-.304],.022,.019,12);
+      // Flat, rounded hardwood armrests with tapered ends.
+      const arm=rounded(g,ply,[side*.336,.633,.010],[.034,.021,.302]);
+      arm.rotation.x=.035;
+      for(const z of [-.335,.335])rounded(g,M.rubber,[side*.323,.026,z],[.025,.025,.029]);
+      for(const [y,z] of [[.343,-.027],[.607,.237],[.631,-.077]]){
+        pole(g,M.iron,[side*.343,y,z],[side*.352,y,z],.017,.017,14);
+        pole(g,M.brass,[side*.350,y,z],[side*.355,y,z],.009,.012,14);
+      }
+      pole(g,M.iron,[side*.319,.343,-.027],[side*.321,.594,.231],.010,.009);
     }
-    pole(g,rail,[-.322,.472,.234],[.322,.472,.234],.018);
-    pole(g,rail,[-.32,.926,-.270],[.32,.926,-.27],.020);
-    const seat=(u,v)=>[(2*u-1)*w,.473-.041*Math.sin(Math.PI*u)-.016*Math.sin(Math.PI*v),.255-.439*v];
-    const back=(u,v)=>[(2*u-1)*w,.432+.503*v-.024*Math.sin(Math.PI*u),-.186-.105*v-.038*Math.sin(Math.PI*u)*Math.sin(Math.PI*v)];
-    patch(g,canvas,12,12,seat,[3,3]);patch(g,canvas,12,12,back,[3,3]);
-    for(const f of [.025,.975]){
-      const a=[],b=[];for(let j=0;j<=15;j++){a.push(seat(f,j/15));b.push(back(f,j/15));}cord(g,M.hem,[...a,...b],.0031);
+    for(const [y,z] of [[.473,.253],[.480,-.203],[.928,-.294],[.226,-.145]])pole(g,ply,[-.326,y,z],[.326,y,z],.018);
+    patch(g,canvas,19,25,seat,[4,3]);patch(g,canvas,19,25,back,[4,3]);
+    for(const surface of [seat,back]){
+      for(const f of [0,1]){
+        const inward=f===0?1:-1;
+        patch(g,M.lining,18,4,(u,v)=>{const p=surface(f+inward*.038*u,v);p[1]+=.0025;p[2]+=.0025;return p;},[1,3]);
+        for(const offset of [.010,.029]){
+          sampledPath(g,stitch,16,t=>{const p=surface(f+inward*offset,t);p[1]+=.004;p[2]+=.004;return p;},.0013);
+        }
+      }
     }
+    sampledPath(g,M.lining,24,u=>seat(u,0),.010);
+    sampledPath(g,M.lining,24,u=>back(u,1),.012);
+    // Rear organizer sags under its own weight between two stitched sides.
+    patch(g,canvas,13,17,(u,v)=>{const p=back(.16+.68*u,.17+.29*v);p[2]-=.015+.047*v*Math.sin(Math.PI*u);return p;},[2,2]);
   });
 }
 export function lamp(parent){
   return instance(parent,'lantern',g=>{
-    shell(g,M.lampGreen,[[.013,.105,.105],[.023,.127,.127],[.049,.125,.125],[.066,.106,.106],[.103,.094,.094],[.111,.079,.079]]);
-    shell(g,M.brass,[[.101,.081,.081],[.111,.096,.096],[.125,.089,.089]],{sides:28});
-    shell(g,M.bulb,[[.12,.062,.062],[.139,.077,.077],[.185,.078,.078],[.242,.071,.071],[.293,.066,.066],[.315,.058,.058]],{sides:32});
-    shell(g,M.lampGreen,[[.300,.063,.063],[.309,.084,.084],[.32,.109,.109],[.332,.111,.111],[.342,.081,.081],[.368,.064,.064],[.381,.059,.059],[.386,.038,.038]]);
-    for(let i=0;i<3;i++){
-      const a=i*TAU/3+.35;
-      cord(g,M.iron,[[.091*Math.sin(a),.095,.091*Math.cos(a)],[.086*Math.sin(a),.144,.086*Math.cos(a)],[.073*Math.sin(a),.31,.073*Math.cos(a)]],.0047);
+    const enamel=M.lampGreen,metal=M.brass;
+    shell(g,enamel,[[.008,.098,.098],[.015,.117,.117],[.025,.121,.121],[.049,.119,.119],[.065,.108,.108],[.086,.098,.098],[.102,.078,.078]]);
+    for(const [y,r] of [[.021,.120],[.056,.112],[.106,.085],[.313,.097],[.333,.102]]){
+      const hoop=add(g,new T.TorusGeometry(r,.0032,6,44),y<.07?enamel:metal);hoop.rotation.x=Math.PI/2;hoop.position.y=y;
     }
-    cord(g,M.iron,[[-.096,.327,0],[-.109,.438,0],[-.060,.505,0],[0,.518,0],[.071,.496,0],[.105,.421,0],[.097,.327,0]],.0052);
-    pole(g,M.brass,[0,.065,.100],[0,.066,.120],.014,.019);
+    shell(g,metal,[[.091,.069,.069],[.100,.086,.086],[.111,.086,.086],[.121,.067,.067],[.134,.055,.055]],{sides:36});
+    const glass=new T.MeshPhysicalMaterial({color:0xe2d4b1,metalness:.04,roughness:.16,transparent:true,opacity:.27,side:T.DoubleSide,depthWrite:false,clearcoat:1});
+    shell(g,glass,[[.117,.055,.055],[.131,.065,.065],[.161,.078,.078],[.194,.082,.082],[.238,.079,.079],[.292,.064,.064],[.314,.061,.061]],{sides:48});
+    pole(g,metal,[0,.108,0],[0,.150,0],.040,.029);
+    shell(g,lampCore,[[.144,.026,.026],[.151,.034,.034],[.177,.035,.035],[.233,.027,.027],[.250,.020,.020],[.255,.008,.008]]);
+    for(let i=0;i<8;i++){
+      const a=TAU*i/8;
+      pole(g,metal,[.034*Math.sin(a),.147,.034*Math.cos(a)],[.028*Math.sin(a),.239,.028*Math.cos(a)],.0027);
+    }
+    shell(g,enamel,[[.298,.057,.057],[.307,.081,.081],[.314,.100,.100],[.326,.107,.107],[.335,.103,.103],[.344,.079,.079],[.353,.062,.062],[.370,.060,.060],[.381,.049,.049],[.388,.025,.025],[.389,.002,.002]]);
+    for(let i=0;i<7;i++){
+      const a=TAU*i/7;
+      const vent=rounded(g,M.rubber,[.060*Math.sin(a),.36,.060*Math.cos(a)],[.012,.004,.003]);vent.rotation.y=a;
+    }
+    for(const s of [-1,1]){
+      cord(g,enamel,[[s*.084,.064,0],[s*.105,.104,0],[s*.104,.251,0],[s*.094,.296,0],[s*.057,.319,0]],.011);
+      const p=s*.095;pole(g,metal,[p,.311,-.009],[p,.311,.011],.013);
+      cord(g,M.iron,[[s*.066,.117,.022],[s*.053,.161,.060],[-s*.038,.261,.066],[-s*.071,.309,.016]],.0034);
+    }
+    cord(g,M.iron,[[-.094,.31,0],[-.110,.405,.009],[-.076,.486,.02],[-.025,.519,.026],[.035,.517,.025],[.089,.477,.018],[.111,.404,.009],[.094,.31,0]],.0046);
+    pole(g,M.iron,[0,.070,.094],[0,.070,.116],.013,.012);
+    pole(g,metal,[0,.070,.112],[0,.070,.126],.018,.017,12);
   });
 }

@@ -78,10 +78,28 @@ void main() {
   float leaf = smoothstep(-.035,.025,captured.g-captured.b);
   weight *= mix(1.,leaf,photoMix.x*photoMix.y*.82);
   if(weight < .018) discard;
-  splatColor = vec4(mix(tint.rgb,captured,.9*photoMix.x),weight);
+  vec3 color=mix(tint.rgb,captured,.9*photoMix.x);
+  splatColor=vec4(mix(vec3(dot(color,vec3(.21,.72,.07))),color,.54)*vec3(.62,.69,.78),weight);
 }`;
 
-export async function addShoreSplats(THREE, scene, heightAt) {
+// A single depth view can put a distant crown in open air. Keep those surfels
+// only where an independently placed tree supports their position in 3D.
+function canopyIndex(crowns) {
+  const cells=new Map(),cell=(x,n)=>Math.floor(x/8)+','+Math.floor(n/8);
+  for(const [x,n,y,sx,sn,sy] of crowns){
+    const radius=Math.max(sx,sn)*1.6+1.2;
+    const bounds={x,n,y,r2:radius*radius,h:sy*1.8+1.2};
+    for(let i=Math.floor((x-radius)/8);i<=Math.floor((x+radius)/8);i++)
+      for(let j=Math.floor((n-radius)/8);j<=Math.floor((n+radius)/8);j++){
+        const k=i+','+j;
+        if(!cells.has(k))cells.set(k,[]);
+        cells.get(k).push(bounds);
+      }
+  }
+  return (x,n,y)=>cells.get(cell(x,n))?.some(b=>(x-b.x)**2+(n-b.n)**2<=b.r2 && Math.abs(y-b.y)<=b.h);
+}
+
+export async function addShoreSplats(THREE, scene, heightAt, crowns) {
   const file = await fetch(new URL('./assets/shore-gaussians.bin',import.meta.url));
   if (!file.ok) throw new Error('Shore Gaussian asset HTTP ' + file.status);
   const bytes = await file.arrayBuffer();
@@ -90,6 +108,7 @@ export async function addShoreSplats(THREE, scene, heightAt) {
   const width = 512, height = Math.ceil(count*4/width);
   const attributes = new Float32Array(width*height*4);
   const cells = new Map();
+  const supportsCanopy=canopyIndex(crowns);
   const classes = {canopy:0, plant:0, rock:0};
   for (let i=0;i<count;i++) {
     const p=i*20, dst=i*16;
@@ -97,6 +116,7 @@ export async function addShoreSplats(THREE, scene, heightAt) {
     const y=raw.getInt16(p+4,true)*.01 + heightAt(x,north), z=-north;
     attributes.set([x,y,z,raw.getUint8(p+9)/255],dst);
     const category=raw.getUint8(p+17);
+    if(category===1 && raw.getUint8(p+19)>245 && !supportsCanopy(x,north,y))continue;
     classes[['','canopy','plant','rock'][category]]++;
     for(let k=0;k<3;k++) {
       attributes[dst+4+k]=raw.getUint8(p+6+k)/255;
@@ -140,8 +160,7 @@ export async function addShoreSplats(THREE, scene, heightAt) {
     camera.updateMatrixWorld();
     camera.getWorldDirection(direction);
     const now=performance.now(), position=camera.position;
-    if(now-lastUpdate<100) return;
-    if(lastPos.distanceToSquared(position)<.04 && lastDir.dot(direction)>.9998 && now-lastUpdate<800) return;
+    if(lastPos.distanceToSquared(position)<.01 && lastDir.dot(direction)>.99996 && now-lastUpdate<250) return;
     lastUpdate=now; lastPos.copy(position); lastDir.copy(direction);
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const visible=[];
@@ -149,15 +168,14 @@ export async function addShoreSplats(THREE, scene, heightAt) {
       sphere.center.set(tile.x,(tile.high+tile.low)*.5,tile.z);
       sphere.radius=Math.hypot(6,(tile.high-tile.low)*.5)+1;
       tile.dist=sphere.center.distanceTo(position);
-      if(tile.dist-sphere.radius<95 && frustum.intersectsSphere(sphere)) visible.push(tile);
+      if(tile.dist-sphere.radius<37 && frustum.intersectsSphere(sphere)) visible.push(tile);
     }
     visible.sort((a,b)=>a.dist-b.dist);
     const active=[];
     for(const tile of visible) {
-      const stride=tile.dist>75?3:tile.dist>55?2:1;
-      for(let j=0;j<tile.ids.length && active.length<budget;j+=stride) {
+
+      for(let j=0;j<tile.ids.length && active.length<budget;j++) {
         const id=tile.ids[j],offset=id*16;
-        if(tile.dist>71 && attributes[offset+7]>1.5) continue;
         depths[id]=(attributes[offset]-position.x)*direction.x+
           (attributes[offset+1]-position.y)*direction.y+(attributes[offset+2]-position.z)*direction.z;
         if(depths[id]>.12) active.push(id);
