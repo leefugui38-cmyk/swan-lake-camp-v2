@@ -1,0 +1,39 @@
+#sunbar #timeBtn{gap:7px;white-space:nowrap}
+#timeBtn #clockMode{font-size:12px;letter-spacing:.04em;color:#dcf7dd;line-height:1}
+#clockMode:before,#returnLive:disabled:before{content:"";display:inline-block;width:6px;height:6px;border-radius:100%;margin:0 6px 2px 1px;background:#a6edbd}
+#timeBtn.preview #clockMode{color:#ffe4a8}
+#timeBtn.preview #clockMode:before{background:#ffcf82}
+#solarPanel{width:min(330px,93vw);padding:14px 18px 13px;max-height:calc(100dvh - 176px);overflow-y:auto;overscroll-behavior:contain}
+#solarPanel .liveDate{margin-bottom:7px}
+#solarPanel #returnLive{font-size:13px;padding:6px 11px;border:1px solid #b3f2ca5e;color:#132e28;background:#cfead8}
+#solarPanel #returnLive:disabled{border-color:transparent;background:none;color:#c8efd8;cursor:default;padding-right:0}
+#solarPanel .skyPhase{font-size:13px;color:#d4e9e3;letter-spacing:.05em}
+#solarPanel .sunEvents{margin-bottom:12px;font-size:13px;color:#d3e8e3;font-variant-numeric:tabular-nums}
+.sunEvents time{color:#ffe2a6;margin-left:5px}
+#solarPanel .sunpresets button{font-size:14px;padding:7px 4px}
+#solarPanel .sunpresets .picked{background:#ffedc9;color:#203834}
+#solarPanel .ticks{margin-bottom:9px}
+#solarPanel .suninfo{margin-top:12px}
+#solarPanel .suninfo button{font-size:13px}
+#solarPanel #speedDay{color:#cee5e0;padding-right:2px}
+#solarPanel #sunRange{margin-top:20px}
+@media(max-width:420px){#sunbar{gap:6px}#sunbar #timeBtn{gap:5px}#sunbar .pill{padding:0 10px}}
+@media(max-height:540px){#solarPanel{top:41px;max-height:calc(100dvh - 115px);padding:8px 14px}#solarPanel .suninfo,#solarPanel .liveDate{margin-block:2px}#solarPanel #sunRange{margin-top:11px}#solarPanel .ticks,#solarPanel .sunEvents{margin-bottom:5px}}
+.lookouts{margin-top:9px;gap:8px}.lookouts button{flex:1;color:#f7e7c6;border:1px solid #ffeecc3d;min-height:35px;white-space:nowrap}.lookouts svg{width:16px;height:16px}
+
+#solarPanel #afternoon{width:100%;display:flex;align-items:center;justify-content:start;gap:8px;padding:10px 12px;color:#263a3b;background:#ffe2ad;margin:8px 0 12px;font-size:15px;font-weight:600}
+#solarPanel #afternoon span{margin-left:auto;font-size:14px;font-weight:500;letter-spacing:.02em}
+#solarPanel #afternoon svg{width:16px;height:16px}#solarPanel #afternoon:hover{background:#fff0cb}
+#solarPanel #returnLive,#solarPanel #playDay,#solarPanel .lookouts button,#solarPanel .skyPhase{font-size:14px}
+@media(max-height:540px){#solarPanel #afternoon{margin:4px 0;padding:6px 10px}}
+
+
+.skyLayers{border-top:1px solid #d8eee334;margin-top:10px;padding-top:10px;display:grid;align-items:center;gap:8px;grid-template-columns:auto 1fr auto;font-size:14px;color:#d4e9e3}
+.skyLayers span{position:relative;min-width:0}
+#cloudMood{appearance:none;display:block;min-width:0;width:100%;font:inherit;padding:8px 17px 8px 9px;border:1px solid #b5dee75e;border-radius:11px;color:#f0fffc;color-scheme:dark;background:#c5f8df18}
+#cloudMood option{background:#183436}
+.skyLayers svg{position:absolute;pointer-events:none;right:5px;top:50%;transform:translateY(-50%);width:13px;height:13px}
+#solarPanel .skyLayers button{height:37px;font-size:14px;white-space:nowrap;color:#ffdcac;border:1px solid #ffcf8d73;background:#fac08019}
+#solarPanel .skyLayers button:hover{background:#fac08039}
+@media(max-width:360px){.skyLayers{gap:5px}#solarPanel .skyLayers button{font-size:13px;padding-inline:6px}#cloudMood{font-size:13px;padding-left:5px}}
+

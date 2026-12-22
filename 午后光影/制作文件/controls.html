@@ -1,0 +1,79 @@
+<style>
+#hud,#restore,#toast{display:none!important}body{background:#122534}#world{touch-action:none}
+#studio{position:fixed;inset:0;z-index:9;pointer-events:none;font-family:-apple-system,"PingFang SC",sans-serif;color:#fff}
+#studio>*{pointer-events:auto}.clean #studio{display:none}
+#studio button,#notes button{font:500 14px/1.2 -apple-system,"PingFang SC",sans-serif;letter-spacing:.02em;color:inherit;cursor:pointer;padding:10px 15px;border-radius:22px;display:inline-flex;white-space:nowrap;align-items:center;justify-content:center}
+#studio button:hover,#studio button:focus-visible{background:#ffffff29}
+#studio .choice{display:flex;align-items:center;border:1px solid #d9f2ff40;border-radius:30px;padding:4px;background:#101e2cd9;backdrop-filter:blur(14px)}
+#studio .choice [aria-pressed=true],#studio #runFilm{background:#ffe2ac;color:#162737}
+#studio .top{position:absolute;top:max(22px,4vh);left:4vw;right:4vw;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+#studio .top>*{pointer-events:auto}
+#studio .brand{text-shadow:0 2px 10px #091a32b0;line-height:1.15}
+.brand strong{font:600 clamp(23px,2.25vw,36px) "Songti SC",serif;letter-spacing:.08em}
+.brand small{display:block;margin-top:6px;font-size:12px;letter-spacing:.13em}
+#studio .bar{position:absolute;bottom:max(3vh,20px);left:50%;transform:translateX(-50%);width:min(95vw,990px);max-width:96vw}
+#studio .actions{display:flex;align-items:center;justify-content:space-between;gap:11px;margin-bottom:10px}
+#studio .angles{display:flex}
+#studio .controls{border:1px solid #e7f0f04a;background:#0a1b2be3;box-shadow:0 7px 30px #04182930;border-radius:19px;padding:14px 21px 12px;backdrop-filter:blur(14px)}
+#studio .info{display:flex;align-items:center;gap:16px}
+#studio .info strong{font:500 29px/1.28 "Helvetica Neue",sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#sunPos{font-size:14px;color:#deebf0}
+#studio .info .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+#studio #guideBtn,#studio #fromStart{border:1px solid #ffffff54}
+#studio #guideBtn{background:#132a3cd6}
+#studio #scrub{margin:12px 0 0;height:7px;width:100%;appearance:none;border-radius:100px;background:linear-gradient(90deg,#89badb,#c7d5db 39%,#ffdfac 65%,#ffbb86 79%,#7f86a8 88%,#41597c);cursor:ew-resize}
+#scrub::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border:2px solid #ffdc9b;background:white;box-shadow:0 0 5px #01080e98;border-radius:50%}
+#studio .times{position:relative;height:27px;margin:6px 8px -3px}
+#studio .times button{position:absolute;top:0;transform:translateX(-50%)}
+#studio .times button:first-child{left:-15px;transform:none}#studio .times button:last-child{right:-15px;transform:none}
+#studio .times button{padding:6px 8px;color:#c2d4e4;font-size:13px;font-variant-numeric:tabular-nums}
+#studio .times button[aria-pressed=true]{color:#ffe4af;font-weight:700}
+#notes{padding:29px;max-width:min(91vw,630px);font-size:15px;line-height:1.72;color:#193042;max-height:85dvh;overflow:auto}
+#notes h2{font:600 27px "Songti SC",serif;margin:0}#notes a{color:#135b70;text-decoration:underline}
+#notes #exitNotes{background:#193849;color:white}#notes::backdrop{background:#061e2d85}
+@media(max-width:700px){
+#studio .top{top:16px;gap:5px}.brand small{font-size:10px;letter-spacing:.01em}#studio .brand strong{font-size:20px}
+#studio button{font-size:12px;padding:9px 10px}
+#studio .info{gap:9px}#studio .info strong{font-size:23px}#sunPos{font-size:12px}
+#studio .bar{bottom:max(12px,env(safe-area-inset-bottom))}#studio .controls{padding:10px 14px}
+#studio .times button{font-size:11px;padding:7px 4px}
+#studio .info .right{gap:5px}#studio .actions{gap:4px}
+}
+@media(max-width:415px){
+#studio .times button{font-size:10px;padding:7px 2px}
+#studio .times button:first-child{left:-9px}#studio .times button:last-child{right:-9px}
+#studio button{padding:9px 8px}
+}
+@media(max-width:365px){
+#studio button{padding:8px 6px;font-size:11px}
+#studio .brand strong{font-size:17px}
+#studio .info{gap:5px}#studio .info strong{font-size:20px}#sunPos{font-size:11px}
+}
+#load{z-index:10}
+#studio #rate{color:#ffdfac;border:1px solid #ffffff40;min-width:56px;padding-inline:8px}
+#studio .brand small{text-shadow:0 1px 5px #123}
+@media(max-width:560px){#studio .times button:nth-child(2),#studio .times button:nth-child(4),#studio .times button:nth-child(6){display:none}#studio #fromStart{padding-inline:9px}#studio #rate{min-width:39px;padding-inline:5px}}
+@media(max-width:380px){#studio .info .right{gap:3px}#studio #fromStart{padding-inline:5px}#studio .controls{padding-inline:10px}#studio #rate{font-size:10px}}
+@media(max-width:340px){#studio #sunPos{font-size:10px;white-space:nowrap}#studio .info{gap:4px}#studio #rate{min-width:30px}#studio #fromStart{font-size:10px}}
+@media(max-height:550px){#studio .top{top:10px}#studio .bar{bottom:8px}#studio .actions{margin-bottom:7px}#studio .controls{padding:5px 14px}#studio button{padding:7px 10px}#studio .times{margin-top:3px}#studio .info strong{font-size:21px}}
+</style>
+<!--UI-->
+<div id="studio">
+ <div class="top"><div class="brand"><strong>桂林 · 天鹅湖</strong><small>午后光影　 2026.12.17</small></div><div class="choice"><button data-version="0">A　原版</button><button data-version="1">B　渐变方案</button></div></div>
+ <div class="bar">
+ <div class="actions"><div class="choice angles"><button data-angle="0">东岸望西天</button><button data-angle="1">西岸望峰林</button><button data-angle="2">南岸看侧光</button></div><button id="guideBtn">调色说明</button></div>
+ <div class="controls">
+ <div class="info"><strong id="hourText">12:00</strong><span id="sunPos">太阳高度 40.6°</span><div class="right"><button title="切换播放速度" id="rate">1×</button><button id="fromStart">从头播放</button><button id="runFilm">播放</button></div></div>
+ <input aria-label="拖动预览桂林时间" id="scrub" type="range" min="720" max="1140" step="1" value="720">
+ <div class="times"><button data-mark="720">12:00</button><button data-mark="780">13:00</button><button data-mark="840">14:00</button><button data-mark="900">15:00</button><button data-mark="960">16:00</button><button data-mark="1020">17:00</button><button data-mark="1080">18:00</button><button data-mark="1140">19:00</button></div>
+ </div>
+ </div>
+</div>
+<dialog id="notes"><h2>从正午到夜幕</h2>
+<p><b>从中午看起。</b>12 点多是冷白的积云，随着太阳西斜，云顶慢慢染上奶油色。迎光岩壁先变暖，山脚仍有一层冷雾。傍晚太阳越低，金光越集中到薄云和湖面的反光带。日落后只剩天边的杏粉色，最后归入暮蓝。</p>
+<p>这份试色稿使用桂林时间 2026 年 12 月 17 日。太阳在 17:21 位于西南偏西，高度约 5.3°。可切换 A、B，拖动时间条和视角，在同一片云下比较。</p>
+<p><b>朝西看云。</b>保留薄云边缘的淡金色和云隙亮光，厚云中心回到蓝灰色。接近日落时，太阳附近才渐渐露出杏橙和浅玫瑰色。</p>
+<p><b>朝东看山。</b>留一部分温暖的受光岩壁。山脚雾气压成蓝灰，山脊暗部保留青黛。远山为照片背景，明暗分层依据轮廓与原图亮度估算。</p>
+<p><b>观察水面。</b>日轮下方有碎金，离开反光带后，水面重新映出冷天光和山色。从头播放会在 120 秒内呈现 12:00 至 19:00 的变化。点击倍速可以放慢观察。暂停时锁定云和波纹，便于比较。</p>
+<p>取景参考为你的 IMG_9844、IMG_9800，以及 <a target="_blank" rel="noopener" href="https://gx.cri.cn/2025-10-31/4f9876e4-e5ba-fc93-561f-50945352b787.html">面前山夕照</a> 与 <a target="_blank" rel="noopener" href="https://p.weather.com.cn/2023/05/zrds/3624248_list.shtml">漓江暮色</a>。日期、天气和曝光有差异，色彩用于美术试验。</p>
+<p>快捷键 A / B 切换版本，H 隐藏或恢复面板，空格播放或暂停。</p><button id="exitNotes">返回试色</button></dialog>

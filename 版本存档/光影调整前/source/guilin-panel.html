@@ -1,0 +1,11 @@
+<div id="solarPanel" hidden>
+  <div class="sunrow liveDate"><b id="guilinDate">桂林</b><button id="returnLive" type="button">回到实时</button></div>
+  <div class="sunrow skyPhase"><span id="progressDay"></span><span id="altitude"></span></div>
+  <input type="range" id="sunRange" min="0" max="1439" step="1" value="720" aria-label="预览桂林当地时间">
+  <div class="sunrow ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <div class="sunrow sunEvents"><span>日出 <time id="riseAt"></time></span><span>日落 <time id="setAt"></time></span></div>
+  <div class="sunrow sunpresets">
+   <button data-slot="morning">晨光</button><button data-slot="noon">正午</button><button data-slot="dusk">夕照</button><button data-slot="night">夜色</button>
+  </div>
+  <div class="sunrow suninfo"><button id="playDay">加速演示</button><button id="speedDay" title="切换演示速度">4 分钟 / 天</button></div>
+ </div>

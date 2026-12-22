@@ -1,0 +1,1 @@
+{"private":true,"name":"swan-lake-west-v12","scripts":{"build":"node build.cjs"},"dependencies":{"three":"0.170.0","esbuild":"0.25.12"},"devDependencies":{"playwright":"1.62.1"}}

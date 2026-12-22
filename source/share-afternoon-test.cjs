@@ -1,0 +1,56 @@
+// Local regression for the actual packed Site. No external sharing or writes.
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const base=process.argv[2],dest=process.env.W||require('os').tmpdir()
+assert.ok(base.startsWith('http://127.0.0.1:'))
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--use-angle=metal','--disable-background-timer-throttling']})
+ try{
+ for(const mobile of [false,true]){
+ const p=await b.newPage({viewport:mobile?{width:375,height:812}:{width:1366,height:840},isMobile:mobile,hasTouch:mobile,timezoneId:'America/Los_Angeles'})
+ const bad=[]
+ p.on('pageerror',e=>bad.push(e.message))
+ p.on('console',e=>{if(e.type()==='error')bad.push(e.text().slice(-175))})
+ p.on('response',r=>{if(r.status()>=400)bad.push(r.url())})
+ await p.addInitScript(()=>{
+  window.fixed=Date.parse('2026-12-17T14:08:02+08:00');Date.now=()=>fixed
+  Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.shared=s}})
+  Object.defineProperty(navigator,'share',{value:async opts=>window.shared=opts.url})
+ })
+ const label=id=>p.locator('#'+id).innerText(),act=id=>p.locator('#'+id)[mobile?'tap':'click']()
+ const mark=async m=>{await p.goto(base+m);await p.waitForSelector('#load',{state:'detached'});await p.waitForTimeout(200)}
+ await mark('')
+ assert.equal(await label('clockMode'),'实时');assert.equal(await label('dayclock'),'14:08')
+ await act('timeBtn');await act('afternoon')
+ assert.equal(await label('clockMode'),'演示')
+ assert.ok((await label('dayclock')).startsWith('12:'))
+ await p.waitForFunction(()=>document.querySelector('#dayclock').innerText.startsWith('12:'),null,{timeout:2500})
+ console.log('First noon frame',await label('dayclock'))
+ assert.equal(await label('where'),'东岸草坡')
+ await p.waitForTimeout(1200);await act('shareBtn')
+ assert.equal(await p.evaluate(()=>window.shared),base+'#afternoon')
+ await act('timeBtn');await act('playDay');await p.waitForTimeout(120)
+ const hold=await label('dayclock');assert.equal(await label('playDay'),'继续演示')
+ await p.waitForTimeout(760);assert.equal(await label('dayclock'),hold)
+ await act('playDay');await p.waitForTimeout(910);assert.notEqual(await label('dayclock'),hold)
+ await act('returnLive');await p.waitForTimeout(290)
+ assert.equal(await label('dayclock'),'14:08')
+ await act('timeBtn');await act('shareBtn');assert.equal(await p.evaluate(()=>window.shared),base+'#8')
+ await mark('#afternoon');assert.equal(await label('clockMode'),'演示')
+ await act('timeBtn');await act('returnLive')
+ assert.equal(p.url(),base)
+ await p.reload();await p.waitForSelector('#load',{state:'detached'})
+ assert.equal(await label('clockMode'),'实时')
+ await mark('#afternoon');await mark('#16')
+ assert.equal(await label('clockMode'),'实时');assert.equal(await label('dayclock'),'14:08')
+ await p.evaluate(()=>window.fixed=Date.parse('2026-12-17T17:21:00+08:00'));await p.waitForTimeout(560)
+ assert.equal(await label('dayclock'),'17:21')
+ await p.screenshot({path:dest+'/share-noon'+(mobile?'P':'D')+'.jpg',quality:94})
+ await act('timeBtn');await act('afternoon');await act('timeBtn')
+ await p.locator('#sunRange').fill('720')
+ await act('timeBtn');await act('shareBtn')
+ assert.equal(await p.evaluate(()=>window.shared),base+'#8')
+ console.log(mobile?'Mobile':'Desktop','Guilin clock, afternoon playback, pause / resume, return live, reload, links, manual override passed',hold)
+ assert.deepEqual(bad,[]);await p.close()
+ }
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

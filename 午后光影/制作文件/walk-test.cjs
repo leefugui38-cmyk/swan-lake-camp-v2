@@ -1,0 +1,51 @@
+const {chromium}=require('playwright'),path=require('path'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--use-angle=metal']})
+ const errors=[]
+ try{
+  for(const [width,height] of [[1440,810],[390,844]]){
+   const mobile=width<800
+   const p=await b.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile})
+   p.setDefaultTimeout(12000)
+   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+   p.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(-550));errors.push(m.text().slice(-280))}})
+   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
+   await p.goto(pathToFileURL(path.resolve(__dirname,'..','午后光影_自由漫步.html')).href)
+   await p.waitForFunction(()=>!!window.westTest||document.getElementById('status')?.textContent.includes('加载未完成'),null,{timeout:32000})
+   const read=()=>p.evaluate(()=>{let {sunTime:s,user:u}=westTest;return [s.hour,s.realtime,s.playing,u.x,u.n,u.yaw,document.getElementById('dayclock').textContent]})
+   const first=await read()
+   console.log(first)
+   assert.ok(first[0]<12.5&&first[0]>=12&&first[2])
+   await p.waitForTimeout(700);assert.ok((await read())[0]>first[0])
+   const screenshot=async(label)=>p.screenshot({path:(process.env.W||'实机')+'/walk'+width+label+'.jpg',quality:94})
+   const act=selector=>p.locator(selector)[mobile?'tap':'click']()
+   await screenshot('start')
+   if(!mobile){
+    await p.keyboard.down('w');await p.waitForTimeout(900);await p.keyboard.up('w')
+    const next=await read();console.log('walked',next)
+    assert.ok(Math.hypot(first[3]-next[3],first[4]-next[4])>.08)
+   }
+   await act('#timeBtn')
+   await screenshot('clock')
+   await act('#returnLive')
+   assert.ok((await read())[1])
+   await act('#beginNoon')
+   assert.ok((await read())[0]<12.4&&!(await read())[1])
+   await act('#timeBtn')
+   await act('#playDay')
+   assert.ok(!(await read())[2])
+   await act('#playDay')
+   assert.ok((await read())[2])
+   await act('#timeBtn')
+   await act('#refBtn')
+   assert.ok((await read())[2])
+   await p.evaluate(()=>westTest.sunTime.set(16.3))
+   await p.waitForTimeout(320)
+   console.log('16:18',await read())
+   await screenshot('late')
+   await p.close()
+  }
+  assert.deepEqual(errors,[])
+  console.log('WALK PASS')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,21 @@
+#sunbar #timeBtn{gap:7px;white-space:nowrap}
+#timeBtn #clockMode{font-size:12px;letter-spacing:.04em;color:#dcf7dd;line-height:1}
+#clockMode:before,#returnLive:disabled:before{content:"";display:inline-block;width:6px;height:6px;border-radius:100%;margin:0 6px 2px 1px;background:#a6edbd}
+#timeBtn.preview #clockMode{color:#ffe4a8}
+#timeBtn.preview #clockMode:before{background:#ffcf82}
+#solarPanel{width:min(330px,93vw);padding:14px 18px 13px;max-height:calc(100dvh - 176px);overflow-y:auto;overscroll-behavior:contain}
+#solarPanel .liveDate{margin-bottom:7px}
+#solarPanel #returnLive{font-size:13px;padding:6px 11px;border:1px solid #b3f2ca5e;color:#132e28;background:#cfead8}
+#solarPanel #returnLive:disabled{border-color:transparent;background:none;color:#c8efd8;cursor:default;padding-right:0}
+#solarPanel .skyPhase{font-size:13px;color:#d4e9e3;letter-spacing:.05em}
+#solarPanel .sunEvents{margin-bottom:12px;font-size:13px;color:#d3e8e3;font-variant-numeric:tabular-nums}
+.sunEvents time{color:#ffe2a6;margin-left:5px}
+#solarPanel .sunpresets button{font-size:14px;padding:7px 4px}
+#solarPanel .sunpresets .picked{background:#ffedc9;color:#203834}
+#solarPanel .ticks{margin-bottom:9px}
+#solarPanel .suninfo{margin-top:12px}
+#solarPanel .suninfo button{font-size:13px}
+#solarPanel #speedDay{color:#cee5e0;padding-right:2px}
+#solarPanel #sunRange{margin-top:20px}
+@media(max-width:420px){#sunbar{gap:6px}#sunbar #timeBtn{gap:5px}#sunbar .pill{padding:0 10px}}
+@media(max-height:540px){#solarPanel{top:41px;max-height:calc(100dvh - 115px);padding:8px 14px}#solarPanel .suninfo,#solarPanel .liveDate{margin-block:2px}#solarPanel #sunRange{margin-top:11px}#solarPanel .ticks,#solarPanel .sunEvents{margin-bottom:5px}}

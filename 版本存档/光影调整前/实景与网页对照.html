@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>天鹅湖　/　实景与网页对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f2e9;font:15px/1.7 -apple-system,"PingFang SC",sans-serif;color:#163834}main{margin:auto;max-width:1660px;padding:3vw 4vw}header,.line{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}h1{font:500 clamp(25px,3vw,46px) "Songti SC",serif;margin:0}small{color:#6c796e;letter-spacing:2px}a,button{font:inherit;text-decoration:none;color:inherit;border:1px solid #becbc3;border-radius:28px;padding:6px 14px;cursor:pointer;background:transparent}a,.on{background:#184d42;color:white;border-color:#184d42}nav{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}nav button{font-size:13px}section{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw}figure{margin:0}img{width:100%;height:min(36vw,54vh);object-fit:contain;background:#1a2a26;border-radius:13px;display:block}figcaption{padding:10px 0;letter-spacing:1px;color:#53635e}.line{border-top:1px solid #bfcdc1;padding-top:16px}p{max-width:870px;margin:.35em 0}aside{margin-top:18px;color:#52645c;font-size:13px}#note{font-size:16px}button:hover{background:#dfe6db;color:#213f37}h2{margin:0;font-size:22px;font-weight:500}@media(max-width:760px){section{grid-template-columns:1fr}img{height:auto;max-height:50vh}nav{overflow:auto;flex-wrap:nowrap}button{white-space:nowrap}}
+</style><main><header><div><small>GUILIN　/　SWAN LAKE　·　V1.2</small><h1>实景与网页对照</h1></div><a id="go">到这里行走 ↗</a></header><nav id="nav"></nav>
+<section><figure><img id="photo" alt="现场照片"><figcaption id="src"></figcaption></figure><figure><img id="game" alt="Chrome 中的实时游戏画面"><figcaption>网页实机截图　/　第一人称　·　08:30</figcaption></figure></section>
+<div class="line"><div><h2 id="title"></h2><p id="note"></p></div><div><button id="prev">← 上一处</button> <button id="next">下一处 →</button></div></div>
+<aside>左图取自 20261205/02 的现场照片缩略图，右图来自网页实时画面。两侧保留各自画幅，选取相近方向，并未精确配准。手机定位和磁方位有偏差。近景为可行走地形和模型，远山与天空使用全景背景。<br>可用键盘左右键换景。对照页使用同目录下的 source 与验收文件夹，网页漫步则可单独复制 Web/index.html。</aside></main>
+<script>
+const spots=[
+['草坪望湖',9799,'对照白砂边缘、草坡、营位和远处的峰林。视角偏向湖心，以便同时看到对岸和水面。'],
+['白屋外廊',9794,'检查白色挑檐、窗格、纤细栏杆、架空地台和公路与台阶之间的草带。楼体背面尺寸为估计值。'],
+['北侧沙坑',9796,'照片里北侧白砂有明显的长边。模型参考多张照片估计坑底比坑缘低约 32 厘米。'],
+['芦苇浅岸',9805,'照片用来判断岸线与开敞水面。游戏机位移到了芦苇旁，植株形态另参考了环湖视频。'],
+['绿框白屋',9809,'比对横向高窗、深绿分格、坡屋面、墙脚花池。车辆、标志和人物没有复原。'],
+['木平台',9810,'检查木板接缝、岸线和水面倒影。平台形状与挑出水面的长度根据照片估计。'],
+['林荫弯道',9823,'从弯道朝开敞湖湾看。路边较小的树保留了低分叉和稀疏的叶簇。'],
+['东岸草坡',9842,'以草坡、弯折岸线和山体为参考。此处属于环路外围，零散设施仍为简化表达。'],
+['双峰倒影',9853,'从东南岸朝西北看。石块为独立几何体，湖面和天空共用同一远景。'],
+['石栏短桥',9869,'桥面保持水平，两端的引道平缓衔接弯道。桥长约 12 米，支撑与桥下水道为推定。'],
+['回望白屋',9877,'检查纵坡、路肩、远处白屋和山峰的相对关系。山峰使用全景背景。'],
+['湖畔营位',9788,'拍摄时天幕在草坡远处。游戏视点移到天幕附近，便于检查顶布、拉索、支脚与坡地的接触。'],
+['路边咖啡亭',9808,'白屋对面的服务亭独立建模。柜台细节与招牌根据照片补足。'],
+['坡上树影',9807,'从弯路边查看阔冠树、下方草坡和围挡，保留树丛间隙。树高与每棵树的落点为近似值。'],
+['北望主峰',9878,'主峰只使用这一张原片作远景，向右到山谷衔接 IMG_9879。山脚棕顶建筑和场灯是单独模型。'],
+['黑天鹅湾',9805,'照片用来确认水岸和湖面方向。湖上加入了 6 只会游动的黑天鹅，西岸这两只供近距离观察。']]
+const $=id=>document.getElementById(id)
+let idx=0
+for(let [i,[name]] of spots.entries()){
+ let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'　'+name;b.onclick=()=>select(i);$('nav').append(b)
+}
+function select(n){idx=(n+spots.length)%spots.length;let [name,id,m]=spots[idx];$('photo').src='source/photos/'+id+'.jpg';$('game').src='验收/网页实测/walk'+idx+'.jpg';$('title').textContent=name;$('note').textContent=m;$('src').textContent='现场照片　/　IMG_'+id;$('go').href='Web/index.html#'+(idx+1);[...$('nav').children].forEach((b,i)=>b.className=idx===i?'on':'')}
+$('prev').onclick=()=>select(idx-1);$('next').onclick=()=>select(idx+1);onkeydown=e=>{if(e.key==='ArrowLeft')select(idx-1);if(e.key==='ArrowRight')select(idx+1)};select(0)
+</script></html>

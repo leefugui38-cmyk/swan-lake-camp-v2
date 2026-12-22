@@ -1,8 +1,7 @@
-验收画面/
 .DS_Store
-
 node_modules/
 __pycache__/
 .venv/
 .env
 .env.*
+*.blend[1-9]

@@ -1,33 +1,46 @@
-# 湖野营地 V2 · 桂林天鹅湖
+# 桂林天鹅湖 · 沿湖漫步 V1.2
 
-基于 Three.js 的第三人称环湖探索与露营游戏。可在西岸沙坑、北岸草地和东南石岸之间切换，也可以步行经过环湖公路，在北岸进入观景屋。
+[实时漫步](https://guilin-swan-lake-walk.corallark14.chatgpt.site/) · [东南观云](https://guilin-swan-lake-walk.corallark14.chatgpt.site/#sky137) · [午后光影](https://guilin-swan-lake-walk.corallark14.chatgpt.site/#afternoon) · [峰后流霞](https://guilin-swan-lake-walk.corallark14.chatgpt.site/#peaks)
 
-## 本地运行
+本版用桂林当地时间驱动太阳位置、山水光影和云层。按 WASD 沿岸行走，拖动视角，按 T 调节时间和风。手机端用左侧摇杆移动。
 
-使用 Python 3.8 或更新版本，在仓库根目录运行
+## 运行网页版
+
+仓库内的 `dist/` 已经打包，可以在仓库根目录直接运行。
 
 ```sh
 python3 -m http.server 8798 --bind 127.0.0.1 --directory dist
 ```
 
-使用支持 WebGL 的桌面浏览器打开 [本地试玩](http://127.0.0.1:8798/?version=meadows)。macOS 也可双击 `试玩营地暮色.command`。游戏可直接运行，无需安装 Node.js 或重新处理照片。
+在浏览器打开 [本地试玩](http://127.0.0.1:8798/)。希望离线体验时，先拉取 Git LFS 文件，再打开 `湖岸风影/桂海晴岚_湖岸风影.html`。根目录早期启动器打开的是 `Web/index.html`。
 
-用 WASD 移动，按住 Shift 奔跑。点击场景后移动鼠标环顾，按 Esc 释放鼠标。按 M 查看地图，数字键 1、2、3 选择装备，按 E 在营位放置。
+## 获取完整工程
 
-## 项目结构
-
-- `dist/` 包含可直接编辑的 HTML、样式和 JavaScript 模块。入口为 `index.html` 和 `app.js`。
-- `dist/assets/` 包含运行所需的地形、点云、贴图、全景素材、Three.js 和许可文件。
-- `tools/` 包含地形与湖岸处理脚本、远景素材、处理报告和行走画面测试。
-- `验收画面/` 保留各阶段的实机截图、录像和环湖实走记录。
-- `.openai/hosting.json` 是现有 Sites 站点的发布配置。本地开发无需发布权限。
-
-## 开发与验收
-
-修改后先在本机运行，检查三处营位切换、岸边边界、环湖公路和观景屋出入口。需要检查走动时的画面变化，可安装 Node.js、Playwright、pngjs 和 Chromium 后运行
+Blender 工程、模型、体积云、大型离线页和视频使用 Git LFS。安装 Git LFS 后执行以下命令。
 
 ```sh
-node tools/check-walking-layers.cjs http://127.0.0.1:8798/
+git lfs install
+git clone https://github.com/leefugui38-cmyk/swan-lake-camp-v2.git
+cd swan-lake-camp-v2
+git lfs pull
+git lfs fsck
 ```
 
-只有重新制作素材时才需要 Python 处理工具和原始采集数据。请根据相应脚本准备 NumPy、SciPy、Pillow、OpenCV 和 ONNX Runtime，检查输入路径和模型参数。原始环湖视频、整套照片、外部模型权重与临时重建缓存未随仓库分发。远景生成与修饰说明见 [素材与生成提示](tools/landscape-inputs/素材与生成提示.txt)。
+- 当前主场景为 [桂海晴岚 · 湖岸风影](湖岸风影/桂海晴岚_湖岸风影.blend)，制作环境为 Blender 5.3。根目录的工程保留了早期制作阶段。
+- [source](source/) 包含 Three.js、着色器、Blender 脚本与构建输入。[Web](Web/) 包含基础模型和早期离线页面。
+- [云光精修](云光精修/) 包含最新云层的前后对照、Cycles 渲染和[验收记录](云光精修/验收记录.md)。
+- [使用说明](使用说明.md) 记录历次制作流程。建议在副本中运行重建脚本，保护手工编辑内容。
+
+## 构建当前分享版
+
+使用 Node.js 24，在完整拉取 LFS 文件后，从仓库根目录执行以下命令。
+
+```sh
+cd source
+npm install
+node share-build.cjs
+```
+
+运行 `node share-build.cjs --offline` 可生成湖岸风影离线单文件。仓库将分享版构建输出统一放在根目录的 `dist/`，对应原工程的 `share-lake-v12/dist/`。公开部署仅使用 `dist/`，工程文件保留在私有仓库。
+
+旧版可从 [V1.2 迁移前的备份分支](https://github.com/leefugui38-cmyk/swan-lake-camp-v2/tree/backup/before-v1.2-20261222) 取回。

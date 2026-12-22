@@ -1,0 +1,43 @@
+{
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+  "width": 1280,
+  "height": 720,
+  "mode": "headless Chrome · WebGL2 · animated view",
+  "runs": [
+    {
+      "name": "草坪望湖",
+      "fps": 60,
+      "p95_ms": 16.7,
+      "triangles": 936975,
+      "draws": 165
+    },
+    {
+      "name": "芦苇浅岸",
+      "fps": 59.9,
+      "p95_ms": 16.8,
+      "triangles": 724655,
+      "draws": 139
+    },
+    {
+      "name": "石栏短桥",
+      "fps": 59.9,
+      "p95_ms": 16.7,
+      "triangles": 679647,
+      "draws": 128
+    },
+    {
+      "name": "坡上树影",
+      "fps": 60,
+      "p95_ms": 16.7,
+      "triangles": 722946,
+      "draws": 83
+    },
+    {
+      "name": "黑天鹅湾",
+      "fps": 60,
+      "p95_ms": 16.7,
+      "triangles": 720169,
+      "draws": 105
+    }
+  ]
+}

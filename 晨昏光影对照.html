@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>天鹅湖 · 光影对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ecf1f0;background:#101c21;font:15px/1.65 -apple-system,"PingFang SC",sans-serif}main{width:min(94vw,1280px);margin:auto;padding:24px 0}
+header,.details,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:normal clamp(26px,3vw,40px) "Songti SC",serif;margin:0}small{display:block;font-size:10px;color:#a0c9c8;letter-spacing:.26em;margin:0 0 5px}a{color:#ffda9f;text-decoration:none}a:hover{text-decoration:underline}
+nav{margin:22px 0 15px;justify-content:start;gap:8px}button{font:inherit;background:#1e3035;color:inherit;border:1px solid #39515a;border-radius:30px;padding:6px 16px;cursor:pointer}button[aria-pressed=true]{color:#10222b;background:#cae8e5;border-color:#cae8e5}
+figure{position:relative;aspect-ratio:1320/750;width:100%;margin:0;overflow:hidden;isolation:isolate;--p:40%;background:#152932}
+img{width:100%;height:100%;display:block;position:absolute;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+b{position:absolute;top:16px;padding:5px 12px;background:#0b192fc9;color:#fff;border-radius:6px;font-weight:500;pointer-events:none;font-size:13px}#prior{left:16px}#current{right:16px}
+i{position:absolute;top:0;left:var(--p);height:100%;width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 3px #0009;pointer-events:none}
+i:after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#172c36;border-radius:50%;font:24px/42px system-ui;width:42px;text-align:center;box-shadow:0 2px 14px #0004}
+input{position:absolute;inset:0;display:block;opacity:0;margin:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:2px solid #ffd593;outline-offset:3px}
+.details{margin:16px 0 22px}strong{color:#f6deb6;letter-spacing:.04em;font-weight:600}p{margin:4px 0 0;color:#c1d1d2}footer{color:#95afb5;border-top:1px solid #355057;padding-top:14px;font-size:13px}
+@media(max-width:700px){main{padding-top:18px}button{font-size:13px;padding:4px 10px}nav{margin-top:15px;gap:6px}header a{font-size:13px}b{top:6px;font-size:11px;padding:3px 7px}#prior{left:6px}#current{right:6px}i:after{font:18px/30px system-ui;width:30px}}
+</style></head><body><main>
+<header><div><small>GUILIN　 /　 SWAN LAKE</small><h1>天鹅湖 · 光影对照</h1></div><a href="https://guilin-swan-lake-walk.corallark14.chatgpt.site/#sunrise">进入湖上晨光 ↗</a></header>
+<nav aria-label="选择对照机位" id="list"></nav>
+<figure id="view"><img id="now" alt="更新后的网页实机画面"><img id="old" alt="更新前的网页实机画面"><b id="prior">调整前</b><b id="current">调整后</b><i></i><input id="split" type="range" min="0" max="100" value="40" aria-label="调整旧版画面所占比例"></figure>
+<div class="details"><div><strong id="title"></strong><p id="note"></p></div><a id="link">前往观景点 ↗</a></div>
+<footer><span>拖动分界线查看同一机位、同一时刻的变化。天鹅位置和水波随采样时刻略有差异。</span><a href="实景与网页对照.html">16 处实景照片对照 ↗</a><a href="天鹅湖_晨昏光影.mp4">观看网页实录 ↗</a></footer>
+</main><script>
+const entries=[
+['east','全天空','黑天鹅湾　15:30','看主峰左侧的云底。日光现在连续照亮整片天空，山脊上方不再切换照片。',16],
+['sunrise','晨光','西岸望东　07:57','低角度日光穿过山口，暖色云边与冷色山影一起映入湖面。','sunrise'],
+['sand','草地与白砂','西岸草坪　12:34','留意坑边的草坡阴影、砂粒和中央浅痕。局部纹理按照片特征模拟。',1],
+['north','北侧沙坑','西岸沙坑　14:04','长边沿着草坡转折，浅色细砂和草根处的暗部能看出落差。',3],
+['shade','树叶','西岸林缘　09:40','阳光穿过树冠，叶缘和叶背比内层枝叶透亮。',14],
+['reed','芦苇与水纹','西岸水边　07:54','看近处芦苇、远山倒影和被细浪打散的云影。',4],
+['ridge','远山','北岸望峰　14:20','山脊沿用实景轮廓，迎光岩面和背光坡面的明暗随日照变化。',15],
+['sunset','夕照','东南石岸　17:09','树冠向阳面偏暖，远处山体逐渐沉入暮色，水面保留天空的余晖。',9]]
+const $=id=>document.getElementById(id)
+function update(){
+ let pct=Number($('split').value)
+ $('view').style.setProperty('--p',pct+'%')
+ $('prior').hidden=pct<19;$('current').hidden=pct>81
+}
+$('split').oninput=update
+for(const [key,tab,title,note,id] of entries){
+ const b=document.createElement('button');b.textContent=tab
+ b.onclick=()=>{
+  for(const a of $('list').children)a.setAttribute('aria-pressed',String(a===b))
+  $('old').src='验收/晨昏光影/old'+key+'.jpg';$('now').src='验收/晨昏光影/new'+key+'.jpg'
+  $('title').textContent=title;$('note').textContent=note;$('link').href='https://guilin-swan-lake-walk.corallark14.chatgpt.site/#'+id
+  $('split').value='40';update()
+ };$('list').append(b)
+}
+$('list').firstElementChild.click()
+</script></body></html>

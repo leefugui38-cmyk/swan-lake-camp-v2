@@ -1,0 +1,62 @@
+{
+  "frames": 2880,
+  "width": 1440,
+  "height": 1440,
+  "fps": 24,
+  "max": {
+    "west": {
+      "change": {
+        "frame": 2079,
+        "delta": 0.355,
+        "minute": 1023.29
+      },
+      "ripples": {
+        "frame": 2072,
+        "delta": 0.476,
+        "minute": 1022.27
+      },
+      "shore": {
+        "frame": 2502,
+        "delta": 0.275,
+        "minute": 1085
+      },
+      "cloud": {
+        "frame": 1959,
+        "delta": 0.05114,
+        "minute": 1005.79
+      },
+      "sky": {
+        "frame": 2510,
+        "delta": 0.51,
+        "minute": 1086.17
+      }
+    },
+    "east": {
+      "change": {
+        "frame": 2508,
+        "delta": 0.28,
+        "minute": 1085.88
+      },
+      "ripples": {
+        "frame": 1523,
+        "delta": 1.037,
+        "minute": 942.18
+      },
+      "shore": {
+        "frame": 2465,
+        "delta": 0.274,
+        "minute": 1079.6
+      },
+      "cloud": {
+        "frame": 2077,
+        "delta": 0.0399,
+        "minute": 1023
+      },
+      "sky": {
+        "frame": 2519,
+        "delta": 0.39,
+        "minute": 1087.48
+      }
+    }
+  }
+}

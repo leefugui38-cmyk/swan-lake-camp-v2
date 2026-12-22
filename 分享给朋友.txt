@@ -1,0 +1,35 @@
+天鹅湖 · 沿湖漫步
+
+打开链接就能在湖边走走，看看黑天鹅和日落。手机用左侧摇杆移动，拖动画面转头。电脑上用 WASD 移动，也可以直接点「环路漫游」。
+
+桂林实时光影 · 西岸草坪望湖
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/
+
+峰后流霞 · 60 秒看山后积云生长、染金、随风散去
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/#peaks
+
+草坪望东北 · 午后碎云
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/#cirrus
+
+午后光影演示 · 120 秒从正午到夜幕
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/#afternoon
+
+晚霞渐变 · 72 秒
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/#golden
+
+湖畔观云 · 点左上角时间可以调风向和风速
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/#clouds
+
+西岸 · 看晨光
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/#sunrise
+
+东岸 · 看夕阳
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/#sunset
+
+西岸 · 黑天鹅湾
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/#16
+
+南岸 · 石栏桥
+https://guilin-swan-lake-walk.corallark14.chatgpt.site/#10
+
+首页按桂林时间自动改变光照。点左上角时钟，选择「午后光影演示」即可加速观看。演示中可暂停、继续或点「回到实时」。晨光和夕阳链接会固定在适合观景的时段。建议用新版 Chrome 或 Safari 打开。首次加载约 25 MB。
