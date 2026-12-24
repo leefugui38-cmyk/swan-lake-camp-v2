@@ -1,0 +1,16 @@
+# These two packed files are small enough for a normal Git checkout.
+# All inherited LFS rules still apply to other projects and new large files.
+/blender/characters.blend -filter -diff -merge -text
+/blender/clay.blend -filter -diff -merge -text
+/data/* -text
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+
+/index.html -text
+*.md text eol=lf

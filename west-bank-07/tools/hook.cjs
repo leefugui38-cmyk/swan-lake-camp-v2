@@ -1,0 +1,1 @@
+module.exports = 'window.qa=()=>JSON.parse(JSON.stringify({x:p.x,z:p.z,a:p.a,n,npcSit,t,cta,yaw,task,arm,grip:!!grip,refuse,route:routeP.length,idx:guide?.idx,h,tau,levels,handCup,served,done,sitting,sip,move,wrist:hero.limbs.map(l=>l.measure),calls:renderer.info.render.calls,tris:renderer.info.render.triangles}))'

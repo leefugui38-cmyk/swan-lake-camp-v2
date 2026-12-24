@@ -1,0 +1,8 @@
+/node_modules/
+/out/
+/blender/*.blend[0-9]*
+/blender/*.blend@
+__pycache__/
+*.pyc
+.DS_Store
+

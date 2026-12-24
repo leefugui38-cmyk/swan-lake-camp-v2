@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#142e30"><title>两把椅子 V1.3.7 · 桂林天鹅湖西岸</title><style>/*STYLE*/</style></head>
+<body>
+<svg style="display:none"><defs>
+<symbol id="karst" viewBox="0 0 68 42"><path d="M2 31q7-1 10-12Q16 9 21 21l3 5q5-5 8-16 4-13 9 2l7 17m-6-14q3 9 9 6 4-13 9-2l6 12M8 35q14-3 26 0t24-1m-36 5h21" stroke-linecap="round"/><circle cx="18" cy="8" r="4" fill="#f8cb81" stroke="none"/></symbol>
+<symbol id="headshot" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="9" r="3.1"/><path d="M6.8 17.5c.7-4.8 9.7-4.8 10.4 0"/></symbol>
+<symbol id="snap" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm12 0q3 3 0 6m3-9q6 6 0 12"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v14q-6-2-10 1-4-3-10-1Z M12 6v14"/></symbol>
+</defs></svg>
+<canvas id="world" aria-label="桂林天鹅湖西岸第三人称露营"></canvas>
+<main>
+<div class="heading"><svg><use href="#karst"/></svg><div><h1>天鹅湖<span>西岸</span></h1><div class="loc">GUILIN　 /　 V1.3.7</div></div></div>
+<nav>
+<div class="wx"><button id="wxSummary" aria-label="桂林时间和天气" aria-expanded="false"><svg id="dayicon" viewBox="0 0 24 24"></svg><time id="dayclock">--:--</time><span id="wxShort">桂林</span></button>
+<aside><b>桂林时间　<span id="clockMode">校时中</span></b><div id="wxDay"></div><div id="wxDetails"></div><div id="wxSource"></div><a target="_blank" rel="noreferrer" href="https://open-meteo.com/">Open-Meteo</a></aside></div>
+<button id="audio" aria-label="环境音" title="切换环境音 M"><svg><use href="#music"/></svg></button>
+<button id="portrait" aria-label="人物近景" aria-pressed="false" title="切换人物近景 V"><svg><use href="#headshot"/></svg></button>
+<button id="shoot" aria-label="保存照片" title="拍照 P"><svg><use href="#snap"/></svg></button>
+<button id="help" aria-label="操作手记" title="操作手记 H"><svg><use href="#book"/></svg></button></nav>
+<div id="sitter" hidden><button id="swap"><span>主角</span><svg viewBox="0 0 24 24"><path d="M3 8h18l-4-4m4 12H3l4 4"/></svg></button><button id="framing">全身</button><button id="clay" aria-pressed="false">看白模</button><button id="leaveShot">返回营地</button></div>
+<section id="story"><div id="chapter"></div><div id="aim"></div></section>
+<button id="mark" aria-label="走近目标"><i></i><span></span></button>
+<div id="caption" role="status"></div>
+<div id="dock"><div id="meter" hidden><div id="scale"><span id="zone"></span><i id="level"></i></div><strong></strong></div>
+<div id="tip"></div>
+<div id="act"><button id="main"></button><button id="extra"></button><button id="back"></button></div></div>
+<div id="pad"><i></i></div>
+<div id="keys"><kbd>W A S D</kbd> 行走　<kbd>Shift</kbd> 快走　拖动环视　滚轮推拉　<kbd>G</kbd> 走向标记　<kbd>V</kbd> 人物近景</div>
+<div id="touchHelp">左手移动　右手环视　轻触菱形走近</div>
+<div id="twist" hidden><button id="left">↶</button><button id="right">↷</button></div>
+<div id="flash"></div></main>
+<dialog id="journal"><button class="close" aria-label="合上">×</button>
+<small>西岸手记　 /　V1.3.7</small><h2>两把椅子</h2>
+<p>阿禾想坐下来，看一会儿湖。把琥珀色的椅子转向水面，撑开低垂的幕角，再斟两杯茶。绿色的椅子留给自己。</p>
+<dl><dt>走近</dt><dd>WASD 行走，Shift 快走。拖动环视，滚轮推拉。点地面或金色菱形也能走。G 走向当前目标。</dd>
+<dt>安放</dt><dd>靠近后按 E 搬椅，Q / R 转向，E 落地。绿椅可按 F 试坐。桌旁按 F 搬桌。Esc 取消。</dd>
+<dt>撑幕</dt><dd>到低杆旁按住 E 抬高，再到地钉旁按住 E 收绳。在金色区间松手。松早了可以接着拉。</dd>
+<dt>斟茶</dt><dd>在桌边按住 E 倾壶，七分满时松开。两杯斟好后拿起茶，走到阿禾身边递给她。再回桌边取自己的茶。</dd>
+<dt>留影</dt><dd>空闲时按 V 或轻点人像图标，依次看主角和阿禾。拖动环视，滚轮或双指缩放，Esc 返回。按 P 保存无界面照片，M 切换声音，H 打开手记。手机用摇杆和画面下方的动作键，双指缩放。</dd></dl>
+<p class="note">西岸 60 × 50 米 · 进度保存在此浏览器。桂林当地时间驱动光照，天气缺测时使用场景默认风云。<br>天气数据来自 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>。</p>
+<footer><button id="reset">重新布置营地</button><button id="resume">回到湖边</button></footer>
+</dialog>
+<div id="load"><svg><use href="#karst"/></svg><small>桂 林 　·　 天 鹅 湖　 /　 V1.3.7</small><h2>两把椅子</h2><div class="line"><i id="bar"></i></div><div id="status">正沿着西岸的小路走来</div></div>
+<!--BUNDLE--></body></html>

@@ -1,3 +1,13 @@
+# 桂林天鹅湖 · 西岸露营《两把椅子》 V1.3.7
+
+**[进入 V1.3.7 工程与换机指南](west-bank-07/README.md)**　·　[下载独立工程包和实机视频](https://github.com/leefugui38-cmyk/swan-lake-camp-v2/releases/tag/v1.3.7)
+
+本次归档对应西岸第三人称试玩第 07 版。游戏、源码和 Blender 双人工程都在 `west-bank-07/`。直接用 Chrome 打开该目录里的 `index.html`。继续开发前先在该目录运行 `npm ci` 和 `npm run dev`。
+
+下方保留 V1.2 沿湖漫步的独立入口与旧版说明。根目录的 `dist/` 和启动器仍指向旧版。
+
+---
+
 # 桂林天鹅湖 · 沿湖漫步 V1.2
 
 [实时漫步](https://guilin-swan-lake-walk.corallark14.chatgpt.site/) · [东南观云](https://guilin-swan-lake-walk.corallark14.chatgpt.site/#sky137) · [午后光影](https://guilin-swan-lake-walk.corallark14.chatgpt.site/#afternoon) · [峰后流霞](https://guilin-swan-lake-walk.corallark14.chatgpt.site/#peaks)
